@@ -20,6 +20,7 @@ object Portraits {
         "nia" -> R.drawable.coach_nia
         "bram" -> R.drawable.coach_bram
         "lumen" -> R.drawable.coach_lumen
+        "gotham" -> R.drawable.bot_gotham
         else -> R.drawable.coach_mira
     }
 }

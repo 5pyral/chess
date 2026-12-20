@@ -32,7 +32,9 @@ The in-app colors, title, and greeting follow the calendar, using the same dates
 
 ## Coaches
 
-Coaches are original characters with original portraits: Mira Calder (openings), Otto Brindle (tactics), Sable Quinn (endgames), Nia Voss (attack), Bram Ellison (defense), and Lumen Hart (combinations, anime-style). Gotham stays the original fictional bot.
+Coaches are original characters with original portraits: Mira Calder (openings), Otto Brindle (tactics), Sable Quinn (endgames), Nia Voss (attack), Bram Ellison (defense), Lumen Hart (combinations, anime-style), and Gotham (attack). Gotham remains the original fictional rook character and is still available as a computer bot. Gotham is not affiliated with GothamChess and does not use that brand's likeness.
+
+As a bot, Gotham plays from the computer list with attacking commentary. As a coach, Gotham can be called for a hint in any game except online play, and can be played with a live review after each of your moves. When you play Gotham as a coach, it still uses the attacking Gotham play style.
 
 Call coach is available in computer, coach, and pass-and-play games. It is hidden in online play. The chosen coach suggests a legal move, highlights the from and to squares, and explains the idea.
 

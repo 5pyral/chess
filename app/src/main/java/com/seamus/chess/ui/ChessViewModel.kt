@@ -460,7 +460,8 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
         val coachMode = _state.value.mode == PlayMode.COACH
         val coach = Coaches.byId(_state.value.selectedCoachId)
         val level = if (coachMode) coach.level else _state.value.difficulty
-        val gotham = !coachMode && (_state.value.selectedBotId == "gotham" || Bots.namedForLevel(level)?.gothamStyle == true)
+        val gotham = (coachMode && coach.id == "gotham") ||
+            (!coachMode && (_state.value.selectedBotId == "gotham" || Bots.namedForLevel(level)?.gothamStyle == true))
         _state.update {
             it.copy(
                 thinking = true,
@@ -483,8 +484,8 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
             game.play(move)
             val last = game.played.last()
             val comment = when {
-                coachMode -> "${coach.name} played ${last.san}. Your move."
                 gotham -> Bots.commentary(game.board, last.move, -game.playerSide, playerJustMoved = false)
+                coachMode -> "${coach.name} played ${last.san}. Your move."
                 else -> "${opponentName()} played ${last.san}."
             }
             publish(last.move.from, last.move.to, captured, byPlayer = false)

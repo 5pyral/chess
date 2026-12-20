@@ -152,7 +152,7 @@ private fun CoachScreen(state: ChessUiState, viewModel: ChessViewModel) {
         SeasonBanner(state)
         Text("Choose a coach", color = state.season.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Text(
-            "Coaches are original characters. Call a coach for a hint in any game except online play, or play a coach and get a live review after each of your moves.",
+            "Coaches are original characters, including Gotham as the original fictional rook. Call a coach for a hint in any game except online play, or play a coach and get a live review after each of your moves. Gotham is also still available as a computer bot.",
             color = state.season.text.copy(alpha = 0.85f),
             fontSize = 13.sp,
         )

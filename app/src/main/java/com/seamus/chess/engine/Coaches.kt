@@ -32,6 +32,13 @@ object Coaches {
         Coach("nia", "Nia Voss", "Attack", 66, "Pushes initiative and king safety questions."),
         Coach("bram", "Bram Ellison", "Defense", 58, "Steadies the position before counterplay."),
         Coach("lumen", "Lumen Hart", "Combinations", 64, "Anime-style coach who looks for sparkling combinations."),
+        Coach(
+            "gotham",
+            "Gotham",
+            "Attack",
+            64,
+            "Original fictional rook coach. Attacking advice and live reviews. Not affiliated with GothamChess.",
+        ),
     )
 
     fun byId(id: String?): Coach = all.firstOrNull { it.id == id } ?: all.first()
@@ -78,6 +85,8 @@ object Coaches {
             "sable" -> "Think long term. $san improves the position without rushing."
             "nia" -> "Keep the initiative. $san puts pressure where it matters."
             "bram" -> "Stay solid. $san covers the important squares."
+            "lumen" -> "Look for a combination. $san opens a lively line."
+            "gotham" -> "Attack with $san. Make the opponent answer a threat."
             else -> "Look for a combination. $san opens a lively line."
         }
     }
@@ -96,6 +105,8 @@ object Coaches {
             "sable" -> " Ask what the kings and pawns will do later."
             "nia" -> " If you attack, keep your own king covered."
             "bram" -> " Repair loose pieces before you start a new plan."
+            "lumen" -> " After that, look for a follow-up tactic."
+            "gotham" -> " Next, keep the initiative and watch the enemy king."
             else -> " After that, look for a follow-up tactic."
         }
         return "$verdict$tail"
