@@ -10,11 +10,17 @@ import com.seamus.chess.ui.ChessTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        HolidayIcons.apply(this)
         enableEdgeToEdge()
         setContent {
             ChessTheme {
                 ChessApp()
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        HolidayIcons.apply(this)
     }
 }

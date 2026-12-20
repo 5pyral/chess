@@ -17,6 +17,8 @@ class Game(
     var resignedBy: Int = 0
         private set
 
+    fun resignedSide(): Int = resignedBy
+
     fun legalMoves(): List<Move> = if (result().isOver()) emptyList() else board.generateLegalMoves()
 
     fun result(): GameResult {
@@ -48,6 +50,17 @@ class Game(
         positionKeys.add(board.positionKey())
         resignedBy = 0
     }
+
+    fun load(uciMoves: List<String>, resignedBy: Int = 0) {
+        reset()
+        for (uci in uciMoves) {
+            val move = board.moveFromUci(uci) ?: break
+            play(move)
+        }
+        if (resignedBy != 0) resign(resignedBy)
+    }
+
+    fun uciMoves(): List<String> = played.map { it.move.uci() }
 
     fun playerLost(): Boolean {
         val winner = result().winner()
