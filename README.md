@@ -21,7 +21,7 @@ adb install chess.apk
 
 ## Play
 
-1. From Home, play the computer, play a coach, pass and play, or start online play.
+1. From Home, tap a bot or coach to play, continue a saved game, or choose pass and play or online play.
 2. You play White against the computer or a coach. Tap a piece, then tap a highlighted square.
 3. Use the slider to set the bot from Rookie to Grandmaster. Named bots jump the slider to Rookie, Club Player, Gotham, Master, or Grandmaster. Each named bot has a picture.
 4. If you lose a computer game or a coach game by checkmate or resignation, the loss review analyzes every move you played.
@@ -40,6 +40,18 @@ Call coach is available in computer, coach, and pass-and-play games. It is hidde
 
 Play a coach starts a game against the selected coach. After each of your moves, that coach gives a live review: perfect, well, inaccuracy, mistake, or blunder, then replies.
 
+Coach portraits use a shared linocut print style. Bot pictures are unchanged. Gotham as a bot still uses the original rook portrait. Gotham as a coach uses a matching linocut rook portrait.
+
+## FPS capture duels
+
+FPS capture duels are on by default and can be switched off on the main menu. In computer, coach, and pass-and-play games, every capture starts a first-person duel between the two pieces. Online games skip duels so both phones stay in sync.
+
+On the phone, the left stick moves, dragging the right side aims, and Fire shoots. Piece type sets health, damage, speed, and range. If the attacker wins, the capture succeeds. If the defender wins, the capture fails, both pieces stay where they were, and the turn passes.
+
+## Elo
+
+Each player starts at 800 Elo. After a rated game, Elo changes by K × (score − expected score). Score is 1 for a win, 0.5 for a draw, and 0 for a loss. Expected score is 1 / (1 + 10^((opponent − player) / 400)). K is 32 for the first 30 games and 16 after that. Bot and coach opponents are rated 400 + 18 × level. Online opponents are rated 1200. Pass and play does not change Elo. Logged-in Elo is saved with stats. Guest Elo is saved on the device.
+
 ## Customization
 
 Board styles: Classic felt, Walnut, Ice, Midnight, Night Technique.
@@ -54,7 +66,7 @@ The launcher icon changes by date. December uses the Christmas icon. Other dates
 
 Create an account or log in on the device. Usernames and password hashes stay in local storage. There is no remote login server.
 
-After login, finished games update that player's stats: games, wins, losses, draws, bot wins, online results, and the strongest bot beaten. Guest games can still be saved, but the stats screen asks you to log in.
+After login, finished games update that player's stats: games, wins, losses, draws, bot wins, online results, the strongest bot beaten, and Elo. Guest games can still be saved, and guest Elo is kept on the device, but the full stats screen asks you to log in.
 
 Every game saves after each move and can be resumed from Saved games after the app is closed.
 

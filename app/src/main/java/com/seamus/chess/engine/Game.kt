@@ -51,16 +51,31 @@ class Game(
         resignedBy = 0
     }
 
+    fun failCapture(move: Move): PlayedMove {
+        val record = PlayedMove(move, "fails ${Notation.san(board, move)}", board.fen(), board.side)
+        board.side = -board.side
+        played.add(record)
+        positionKeys.add(board.positionKey())
+        return record
+    }
+
     fun load(uciMoves: List<String>, resignedBy: Int = 0) {
         reset()
         for (uci in uciMoves) {
-            val move = board.moveFromUci(uci) ?: break
-            play(move)
+            if (uci.startsWith("fail:")) {
+                val attempt = board.moveFromUci(uci.removePrefix("fail:")) ?: break
+                failCapture(attempt)
+            } else {
+                val move = board.moveFromUci(uci) ?: break
+                play(move)
+            }
         }
         if (resignedBy != 0) resign(resignedBy)
     }
 
-    fun uciMoves(): List<String> = played.map { it.move.uci() }
+    fun uciMoves(): List<String> = played.map {
+        if (it.san.startsWith("fails ")) "fail:${it.move.uci()}" else it.move.uci()
+    }
 
     fun playerLost(): Boolean {
         val winner = result().winner()

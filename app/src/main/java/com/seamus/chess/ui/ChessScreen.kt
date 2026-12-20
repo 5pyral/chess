@@ -75,33 +75,130 @@ fun ChessApp(viewModel: ChessViewModel = viewModel()) {
             }
             if (state.pendingPromotion != null) PromotionDialog(state, viewModel::promote, viewModel::cancelPromotion)
             if (state.showReview) ReviewSheet(state, viewModel::closeReview, viewModel::newGame)
+            state.duel?.let { DuelScreen(it, state.season, viewModel::finishDuel) }
         }
     }
 }
 
 @Composable
 private fun HomeScreen(state: ChessUiState, viewModel: ChessViewModel) {
+    val elo = if (state.username != null) state.stats.elo else state.guestElo
+    val unfinished = state.savedGames.firstOrNull { !it.finished && it.moves.isNotEmpty() }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         SeasonBanner(state)
-        Text(
-            if (state.username != null) "Signed in as ${state.username}" else "Playing as guest. Log in to keep personal stats.",
-            color = state.season.text.copy(alpha = 0.85f),
-        )
-        Text("Computer opponents", color = state.season.text, fontWeight = FontWeight.SemiBold)
-        Button(onClick = viewModel::startBotGame, modifier = Modifier.fillMaxWidth()) { Text("Play the computer") }
-        Button(onClick = { viewModel.go(Screen.COACHES) }, modifier = Modifier.fillMaxWidth()) { Text("Play a coach") }
-        OutlinedButton(onClick = viewModel::startLocalGame, modifier = Modifier.fillMaxWidth()) { Text("Pass and play") }
-        OutlinedButton(onClick = { viewModel.go(Screen.ONLINE) }, modifier = Modifier.fillMaxWidth()) { Text("Online play") }
-        OutlinedButton(onClick = { viewModel.go(Screen.SAVED) }, modifier = Modifier.fillMaxWidth()) { Text("Saved games") }
-        OutlinedButton(onClick = { viewModel.go(Screen.CUSTOMIZE) }, modifier = Modifier.fillMaxWidth()) { Text("Board and pieces") }
-        OutlinedButton(
-            onClick = { viewModel.go(if (state.username == null) Screen.LOGIN else Screen.STATS) },
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text(if (state.username == null) "Log in" else "Stats") }
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(state.season.panel).padding(14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column {
+                Text(if (state.username != null) state.username ?: "Player" else "Guest", color = state.season.text, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                Text("Elo $elo", color = state.season.accent, fontWeight = FontWeight.SemiBold)
+            }
+            OutlinedButton(onClick = { viewModel.go(if (state.username == null) Screen.LOGIN else Screen.STATS) }) {
+                Text(if (state.username == null) "Log in" else "Stats")
+            }
+        }
+        if (unfinished != null) {
+            Button(onClick = { viewModel.resume(unfinished) }, modifier = Modifier.fillMaxWidth()) {
+                Text("Continue ${unfinished.mode} · ${unfinished.moves.size} moves")
+            }
+        }
+        Text("Tap a bot to play", color = state.season.text, fontWeight = FontWeight.SemiBold)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Bots.named.forEach { bot ->
+                Column(
+                    Modifier
+                        .width(118.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(if (state.selectedBotId == bot.id) state.season.accent.copy(alpha = 0.3f) else state.season.panel)
+                        .clickable {
+                            viewModel.selectBot(bot)
+                            viewModel.startBotGame()
+                        }
+                        .padding(8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Image(
+                        painter = painterResource(Portraits.bot(bot.id)),
+                        contentDescription = bot.name,
+                        modifier = Modifier.size(92.dp).clip(RoundedCornerShape(12.dp)),
+                        contentScale = ContentScale.Crop,
+                    )
+                    Text(bot.name, color = state.season.text, fontWeight = FontWeight.SemiBold)
+                    Text(bot.blurb, color = state.season.text.copy(alpha = 0.8f), fontSize = 11.sp)
+                }
+            }
+        }
+        Text("Tap a coach to play", color = state.season.text, fontWeight = FontWeight.SemiBold)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Coaches.all.forEach { coach ->
+                Column(
+                    Modifier
+                        .width(108.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(if (state.selectedCoachId == coach.id) state.season.accent.copy(alpha = 0.3f) else state.season.panel)
+                        .clickable {
+                            viewModel.selectCoach(coach)
+                            viewModel.startCoachGame()
+                        }
+                        .padding(8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Image(
+                        painter = painterResource(Portraits.coach(coach.id)),
+                        contentDescription = coach.name,
+                        modifier = Modifier.size(84.dp).clip(RoundedCornerShape(12.dp)),
+                        contentScale = ContentScale.Crop,
+                    )
+                    Text(coach.name, color = state.season.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            MenuTile(state, "Pass and play", Modifier.weight(1f), viewModel::startLocalGame)
+            MenuTile(state, "Online", Modifier.weight(1f)) { viewModel.go(Screen.ONLINE) }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            MenuTile(state, "Saved games", Modifier.weight(1f)) { viewModel.go(Screen.SAVED) }
+            MenuTile(state, "Board and pieces", Modifier.weight(1f)) { viewModel.go(Screen.CUSTOMIZE) }
+        }
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(state.season.panel).clickable { viewModel.setFpsDuels(!state.fpsDuels) }.padding(14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("FPS capture duels", color = state.season.text, fontWeight = FontWeight.SemiBold)
+                Text(
+                    if (state.fpsDuels) "On. Captures start a first-person fight." else "Off. Captures work like normal chess.",
+                    color = state.season.text.copy(alpha = 0.85f),
+                    fontSize = 13.sp,
+                )
+            }
+            Text(if (state.fpsDuels) "On" else "Off", color = state.season.accent, fontWeight = FontWeight.Bold)
+        }
         StrengthControls(state, viewModel)
+        Button(onClick = viewModel::startBotGame, modifier = Modifier.fillMaxWidth()) { Text("Play selected bot") }
+        OutlinedButton(onClick = { viewModel.go(Screen.COACHES) }, modifier = Modifier.fillMaxWidth()) { Text("Coach list") }
+    }
+}
+
+@Composable
+private fun MenuTile(state: ChessUiState, label: String, modifier: Modifier, onClick: () -> Unit) {
+    Box(
+        modifier
+            .height(72.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(state.season.panel)
+            .clickable(onClick = onClick)
+            .padding(12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, color = state.season.text, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -333,6 +430,12 @@ private fun StatsScreen(state: ChessUiState, viewModel: ChessViewModel) {
             Text("Bot wins ${stats.botWins}", color = state.season.text)
             Text("Online wins ${stats.onlineWins} · Online losses ${stats.onlineLosses}", color = state.season.text)
             Text("Strongest bot beaten ${stats.bestBotBeaten}", color = state.season.text)
+            Text("Elo ${stats.elo}", color = state.season.accent, fontWeight = FontWeight.SemiBold)
+            Text(
+                "Elo starts at 800. A win, draw, or loss updates it from the opponent rating: 400 + 18 × bot or coach level, or 1200 for online games. Pass and play does not change Elo.",
+                color = state.season.text.copy(alpha = 0.85f),
+                fontSize = 13.sp,
+            )
             OutlinedButton(onClick = viewModel::logout) { Text("Log out") }
         }
     }

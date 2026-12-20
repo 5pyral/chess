@@ -1,6 +1,7 @@
 package com.seamus.chess.data
 
 import android.content.Context
+import com.seamus.chess.engine.Elo
 import org.json.JSONObject
 
 data class PlayerStats(
@@ -12,6 +13,7 @@ data class PlayerStats(
     val onlineWins: Int = 0,
     val onlineLosses: Int = 0,
     val bestBotBeaten: Int = 0,
+    val elo: Int = Elo.START,
 )
 
 class StatsStore(context: Context) {
@@ -29,6 +31,7 @@ class StatsStore(context: Context) {
             onlineWins = json.optInt("onlineWins"),
             onlineLosses = json.optInt("onlineLosses"),
             bestBotBeaten = json.optInt("bestBotBeaten"),
+            elo = json.optInt("elo", Elo.START),
         )
     }
 
@@ -40,8 +43,14 @@ class StatsStore(context: Context) {
         vsBot: Boolean,
         online: Boolean,
         botLevel: Int,
+        opponentElo: Int?,
     ) {
         val current = load(username)
+        val nextElo = if (opponentElo == null) {
+            current.elo
+        } else {
+            Elo.next(current.elo, opponentElo, Elo.score(won, draw), current.games)
+        }
         val next = current.copy(
             games = current.games + 1,
             wins = current.wins + if (won) 1 else 0,
@@ -51,6 +60,7 @@ class StatsStore(context: Context) {
             onlineWins = current.onlineWins + if (won && online) 1 else 0,
             onlineLosses = current.onlineLosses + if (lost && online) 1 else 0,
             bestBotBeaten = if (won && vsBot) maxOf(current.bestBotBeaten, botLevel) else current.bestBotBeaten,
+            elo = nextElo,
         )
         prefs.edit().putString(
             key(username),
@@ -63,6 +73,7 @@ class StatsStore(context: Context) {
                 .put("onlineWins", next.onlineWins)
                 .put("onlineLosses", next.onlineLosses)
                 .put("bestBotBeaten", next.bestBotBeaten)
+                .put("elo", next.elo)
                 .toString(),
         ).apply()
     }
