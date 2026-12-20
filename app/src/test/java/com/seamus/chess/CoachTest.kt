@@ -1,0 +1,59 @@
+package com.seamus.chess
+
+import com.seamus.chess.engine.Board
+import com.seamus.chess.engine.Coaches
+import com.seamus.chess.engine.moveFromUci
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CoachTest {
+    @Test
+    fun coachesAreOriginalNamedCharacters() {
+        assertEquals(6, Coaches.all.size)
+        val names = Coaches.all.map { it.name }
+        assertEquals(
+            listOf("Mira Calder", "Otto Brindle", "Sable Quinn", "Nia Voss", "Bram Ellison", "Lumen Hart"),
+            names,
+        )
+        assertTrue(names.none { it.contains("Levy", ignoreCase = true) || it.contains("Gotham", ignoreCase = true) || it.contains("Gojo", ignoreCase = true) })
+    }
+
+    @Test
+    fun callCoachSuggestsALegalMove() {
+        val board = Board.start()
+        val hint = Coaches.hint(board, Coaches.byId("mira"))
+        assertNotNull(hint)
+        val legal = board.generateLegalMoves().any { it.from == hint!!.from && it.to == hint.to }
+        assertTrue(legal)
+        assertTrue(hint!!.text.contains(hint.san))
+    }
+
+    @Test
+    fun liveReviewGradesThePlayedMove() {
+        val board = Board.start()
+        val move = board.moveFromUci("e2e4")
+        assertNotNull(move)
+        val review = Coaches.liveReview(board, move!!, Coaches.byId("otto"))
+        assertEquals("e4", review.playedSan)
+        assertFalse(review.grade.isBlank())
+        assertTrue(review.text.contains(review.playedSan))
+    }
+
+    @Test
+    fun lumenHartCanHintAndReview() {
+        val board = Board.start()
+        val coach = Coaches.byId("lumen")
+        assertEquals("Lumen Hart", coach.name)
+        val hint = Coaches.hint(board, coach)
+        assertNotNull(hint)
+        assertTrue(board.generateLegalMoves().any { it.from == hint!!.from && it.to == hint.to })
+        val move = board.moveFromUci("d2d4")
+        assertNotNull(move)
+        val review = Coaches.liveReview(board, move!!, coach)
+        assertEquals("d4", review.playedSan)
+        assertTrue(review.text.contains("d4"))
+    }
+}

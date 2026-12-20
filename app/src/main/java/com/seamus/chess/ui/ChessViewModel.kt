@@ -11,9 +11,13 @@ import com.seamus.chess.data.SavedGame
 import com.seamus.chess.data.StatsStore
 import com.seamus.chess.engine.BLACK
 import com.seamus.chess.engine.Bots
+import com.seamus.chess.engine.Coach
+import com.seamus.chess.engine.CoachHint
+import com.seamus.chess.engine.Coaches
 import com.seamus.chess.engine.Game
 import com.seamus.chess.engine.GameResult
 import com.seamus.chess.engine.GameReview
+import com.seamus.chess.engine.LiveReview
 import com.seamus.chess.engine.Move
 import com.seamus.chess.engine.NamedBot
 import com.seamus.chess.engine.QUEEN
@@ -36,9 +40,9 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.util.UUID
 
-enum class Screen { HOME, PLAY, CUSTOMIZE, LOGIN, STATS, SAVED, ONLINE }
+enum class Screen { HOME, PLAY, CUSTOMIZE, LOGIN, STATS, SAVED, ONLINE, COACHES }
 
-enum class PlayMode { BOT, LOCAL, ONLINE }
+enum class PlayMode { BOT, LOCAL, ONLINE, COACH }
 
 data class ChessUiState(
     val screen: Screen = Screen.HOME,
@@ -72,6 +76,11 @@ data class ChessUiState(
     val onlineStatus: String = "Host a LAN game or join with an IP address.",
     val lanAddress: String = "",
     val flipped: Boolean = false,
+    val season: SeasonLook = HolidayUi.current(),
+    val selectedCoachId: String = "mira",
+    val coachHint: CoachHint? = null,
+    val liveReview: LiveReview? = null,
+    val coachBusy: Boolean = false,
 )
 
 class ChessViewModel(application: Application) : AndroidViewModel(application) {
@@ -95,6 +104,7 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
             pieceStyle = appearance.pieceStyle,
             username = accounts.currentUser(),
             stats = accounts.currentUser()?.let { statsStore.load(it) } ?: com.seamus.chess.data.PlayerStats(),
+            season = HolidayUi.current(),
         ),
     )
     val state: StateFlow<ChessUiState> = _state
@@ -190,10 +200,50 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
         _state.update { it.copy(screen = Screen.PLAY, commentary = "Pass and play. White moves first.", flipped = false) }
     }
 
+    fun selectCoach(coach: Coach) {
+        _state.update { it.copy(selectedCoachId = coach.id) }
+    }
+
+    fun startCoachGame() {
+        val coach = Coaches.byId(_state.value.selectedCoachId)
+        startFresh(PlayMode.COACH, WHITE)
+        _state.update {
+            it.copy(
+                screen = Screen.PLAY,
+                selectedCoachId = coach.id,
+                difficulty = coach.level,
+                commentary = "${coach.name} will play and review each of your moves.",
+            )
+        }
+    }
+
+    fun callCoach() {
+        val current = _state.value
+        if (current.mode == PlayMode.ONLINE || current.result.isOver() || current.thinking || current.coachBusy || !current.playerTurn) return
+        val coach = Coaches.byId(current.selectedCoachId)
+        val board = game.board.copy()
+        _state.update { it.copy(coachBusy = true, commentary = "${coach.name} is looking at the board…") }
+        viewModelScope.launch {
+            val hint = withContext(Dispatchers.Default) { Coaches.hint(board, coach, Search()) }
+            _state.update {
+                it.copy(
+                    coachBusy = false,
+                    coachHint = hint,
+                    commentary = hint?.text ?: "${coach.name} has no legal suggestion.",
+                )
+            }
+        }
+    }
+
+    fun clearCoachHint() {
+        _state.update { it.copy(coachHint = null) }
+    }
+
     fun newGame() {
         when (_state.value.mode) {
             PlayMode.BOT -> startBotGame()
             PlayMode.LOCAL -> startLocalGame()
+            PlayMode.COACH -> startCoachGame()
             PlayMode.ONLINE -> {
                 session?.send(OnlineProtocol.sync(emptyList()))
                 startFresh(PlayMode.ONLINE, game.playerSide)
@@ -208,6 +258,7 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
         val mode = when (saved.mode) {
             "local" -> PlayMode.LOCAL
             "online" -> PlayMode.ONLINE
+            "coach" -> PlayMode.COACH
             else -> PlayMode.BOT
         }
         game = Game(playerSide = saved.playerSide)
@@ -217,7 +268,6 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
         _state.value = snapshot(statusFor(game.result())).copy(
             screen = Screen.PLAY,
             difficulty = saved.difficulty,
-            selectedBotId = saved.botId,
             boardTheme = _state.value.boardTheme,
             pieceStyle = _state.value.pieceStyle,
             username = _state.value.username,
@@ -225,8 +275,11 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
             mode = mode,
             flipped = saved.playerSide == BLACK,
             commentary = "Resumed saved game.",
+            season = _state.value.season,
+            selectedCoachId = if (mode == PlayMode.COACH) saved.botId ?: _state.value.selectedCoachId else _state.value.selectedCoachId,
+            selectedBotId = if (mode == PlayMode.COACH) _state.value.selectedBotId else saved.botId,
         )
-        if (!game.result().isOver() && mode == PlayMode.BOT && game.board.side != game.playerSide) thinkBot()
+        if (!game.result().isOver() && (mode == PlayMode.BOT || mode == PlayMode.COACH) && game.board.side != game.playerSide) thinkBot()
     }
 
     fun resign() {
@@ -240,7 +293,7 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun openReview() {
-        if (game.playerLost() && _state.value.mode == PlayMode.BOT) startReview()
+        if (game.playerLost() && (_state.value.mode == PlayMode.BOT || _state.value.mode == PlayMode.COACH)) startReview()
     }
 
     fun closeReview() {
@@ -351,6 +404,10 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
             mode = mode,
             flipped = side == BLACK,
             screen = _state.value.screen,
+            season = _state.value.season,
+            selectedCoachId = _state.value.selectedCoachId,
+            coachHint = null,
+            liveReview = null,
         )
         persist()
     }
@@ -369,8 +426,11 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
         }
         publish(last.move.from, last.move.to, captured, byPlayer = true)
         persist()
+        _state.update { it.copy(coachHint = null) }
         if (game.result().isOver()) {
             afterGameOver()
+        } else if (_state.value.mode == PlayMode.COACH) {
+            reviewThenReply(last)
         } else if (_state.value.mode == PlayMode.BOT) {
             thinkBot()
         } else {
@@ -383,10 +443,33 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private fun reviewThenReply(last: com.seamus.chess.engine.PlayedMove) {
+        val coach = Coaches.byId(_state.value.selectedCoachId)
+        val before = com.seamus.chess.engine.Board.fromFen(last.fenBefore)
+        _state.update { it.copy(thinking = true, playerTurn = false, status = "${coach.name} is reviewing…") }
+        botJob = viewModelScope.launch {
+            val review = withContext(Dispatchers.Default) {
+                Coaches.liveReview(before, last.move, coach, Search())
+            }
+            _state.update { it.copy(liveReview = review, commentary = "${coach.name}: ${review.text}") }
+            if (!game.result().isOver()) thinkBot()
+        }
+    }
+
     private fun thinkBot() {
-        val level = _state.value.difficulty
-        val gotham = _state.value.selectedBotId == "gotham" || Bots.namedForLevel(level)?.gothamStyle == true
-        _state.update { it.copy(thinking = true, playerTurn = false, status = "Bot thinking…", selected = null, legalTargets = emptySet()) }
+        val coachMode = _state.value.mode == PlayMode.COACH
+        val coach = Coaches.byId(_state.value.selectedCoachId)
+        val level = if (coachMode) coach.level else _state.value.difficulty
+        val gotham = !coachMode && (_state.value.selectedBotId == "gotham" || Bots.namedForLevel(level)?.gothamStyle == true)
+        _state.update {
+            it.copy(
+                thinking = true,
+                playerTurn = false,
+                status = if (coachMode) "Coach thinking…" else "Bot thinking…",
+                selected = null,
+                legalTargets = emptySet(),
+            )
+        }
         botJob = viewModelScope.launch {
             val choice = withContext(Dispatchers.Default) {
                 Bots.chooseMove(game.board, level, gotham, search)
@@ -399,10 +482,10 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
             val captured = move.captured
             game.play(move)
             val last = game.played.last()
-            val comment = if (gotham) {
-                Bots.commentary(game.board, last.move, -game.playerSide, playerJustMoved = false)
-            } else {
-                "${opponentName()} played ${last.san}."
+            val comment = when {
+                coachMode -> "${coach.name} played ${last.san}. Your move."
+                gotham -> Bots.commentary(game.board, last.move, -game.playerSide, playerJustMoved = false)
+                else -> "${opponentName()} played ${last.san}."
             }
             publish(last.move.from, last.move.to, captured, byPlayer = false)
             persist()
@@ -425,7 +508,7 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
         }
         persist(finished = true)
         recordStats()
-        if (game.playerLost() && _state.value.mode == PlayMode.BOT) startReview()
+        if (game.playerLost() && (_state.value.mode == PlayMode.BOT || _state.value.mode == PlayMode.COACH)) startReview()
     }
 
     private fun startReview() {
@@ -470,8 +553,13 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
                 onlineStatus = current.onlineStatus,
                 lanAddress = current.lanAddress,
                 flipped = current.flipped,
+                season = current.season,
+                selectedCoachId = current.selectedCoachId,
+                coachHint = current.coachHint,
+                liveReview = current.liveReview,
+                coachBusy = current.coachBusy,
                 playerTurn = when (current.mode) {
-                    PlayMode.BOT, PlayMode.ONLINE -> game.board.side == game.playerSide && !game.result().isOver()
+                    PlayMode.BOT, PlayMode.ONLINE, PlayMode.COACH -> game.board.side == game.playerSide && !game.result().isOver()
                     PlayMode.LOCAL -> !game.result().isOver()
                 },
             )
@@ -502,7 +590,7 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
                 mode = _state.value.mode.name.lowercase(),
                 moves = game.uciMoves(),
                 difficulty = _state.value.difficulty,
-                botId = _state.value.selectedBotId,
+                botId = if (_state.value.mode == PlayMode.COACH) _state.value.selectedCoachId else _state.value.selectedBotId,
                 playerSide = game.playerSide,
                 resignedBy = game.resignedSide(),
                 updatedAt = System.currentTimeMillis(),
@@ -526,7 +614,7 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
             won = won,
             lost = lost,
             draw = draw,
-            vsBot = _state.value.mode == PlayMode.BOT,
+            vsBot = _state.value.mode == PlayMode.BOT || _state.value.mode == PlayMode.COACH,
             online = _state.value.mode == PlayMode.ONLINE,
             botLevel = _state.value.difficulty,
         )
@@ -601,7 +689,21 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
                 val array = json.optJSONArray("moves")
                 val moves = if (array == null) emptyList() else (0 until array.length()).map { array.getString(it) }
                 game.load(moves)
-                _state.update { snapshot(statusFor(game.result())).copy(screen = Screen.PLAY, mode = PlayMode.ONLINE, flipped = game.playerSide == BLACK, boardTheme = it.boardTheme, pieceStyle = it.pieceStyle, username = it.username) }
+                _state.update {
+                    snapshot(statusFor(game.result())).copy(
+                        screen = Screen.PLAY,
+                        mode = PlayMode.ONLINE,
+                        flipped = game.playerSide == BLACK,
+                        boardTheme = it.boardTheme,
+                        pieceStyle = it.pieceStyle,
+                        username = it.username,
+                        stats = it.stats,
+                        season = it.season,
+                        selectedCoachId = it.selectedCoachId,
+                        selectedBotId = it.selectedBotId,
+                        difficulty = it.difficulty,
+                    )
+                }
             }
             else -> {
                 if (json.has("room") || json.optString("t") == "paired") {
@@ -615,6 +717,7 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun opponentName(): String {
+        if (_state.value.mode == PlayMode.COACH) return Coaches.byId(_state.value.selectedCoachId).name
         val named = Bots.named.find { it.id == _state.value.selectedBotId }
         return named?.name ?: Bots.strengthFor(_state.value.difficulty).label
     }
@@ -625,6 +728,7 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
             _state.value.mode == PlayMode.LOCAL -> if (game.board.side == WHITE) "White to move" else "Black to move"
             game.board.side == game.playerSide -> "Your move"
             _state.value.mode == PlayMode.ONLINE -> "Opponent to move"
+            _state.value.mode == PlayMode.COACH -> "Coach thinking…"
             else -> "Bot thinking…"
         }
         GameResult.WHITE_WIN -> if (game.playerSide == WHITE) "You win by checkmate" else "Opponent wins by checkmate"
@@ -636,10 +740,10 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
     }.let { base ->
         if (game.result().isOver() && _state.value.mode == PlayMode.LOCAL && result.winner() != 0) {
             if (result.winner() == WHITE) "White wins" else "Black wins"
-        } else if (_state.value.mode == PlayMode.BOT && result == GameResult.WHITE_WIN) {
+        } else if ((_state.value.mode == PlayMode.BOT || _state.value.mode == PlayMode.COACH) && result == GameResult.WHITE_WIN) {
             "You win by checkmate"
-        } else if (_state.value.mode == PlayMode.BOT && result == GameResult.BLACK_WIN) {
-            "Bot wins by checkmate"
+        } else if ((_state.value.mode == PlayMode.BOT || _state.value.mode == PlayMode.COACH) && result == GameResult.BLACK_WIN) {
+            if (_state.value.mode == PlayMode.COACH) "Coach wins by checkmate" else "Bot wins by checkmate"
         } else {
             base
         }

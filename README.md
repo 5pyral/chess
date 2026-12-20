@@ -1,6 +1,6 @@
 # Chess
 
-Native Android chess for Seamus. Overhead board, legal chess rules, computer opponents from Rookie to Grandmaster, board and piece styles, local login, saved games, and two-player online play.
+Native Android chess for Seamus. Overhead board, legal chess rules, computer opponents from Rookie to Grandmaster, board and piece styles, local login, saved games, two-player online play, holiday screens, bot portraits, and original coaches.
 
 The Gotham bot is an original attacking, commentary-style opponent inspired by chess-stream entertainment. It is not affiliated with GothamChess and does not use that brand's likeness or logos.
 
@@ -21,10 +21,22 @@ adb install chess.apk
 
 ## Play
 
-1. From Home, play the computer, pass and play, or start online play.
-2. You play White against the computer. Tap a piece, then tap a highlighted square.
-3. Use the slider to set the bot from Rookie to Grandmaster. Named bots jump the slider to Rookie, Club Player, Gotham, Master, or Grandmaster.
-4. If you lose a computer game by checkmate or resignation, the loss review analyzes every move you played.
+1. From Home, play the computer, play a coach, pass and play, or start online play.
+2. You play White against the computer or a coach. Tap a piece, then tap a highlighted square.
+3. Use the slider to set the bot from Rookie to Grandmaster. Named bots jump the slider to Rookie, Club Player, Gotham, Master, or Grandmaster. Each named bot has a picture.
+4. If you lose a computer game or a coach game by checkmate or resignation, the loss review analyzes every move you played.
+
+## Holiday screens
+
+The in-app colors, title, and greeting follow the calendar, using the same dates as the launcher icon. December uses the Christmas Chess theme. Other seasons are New Year on January 1, Valentine on February 14, St. Patrick on March 17, Halloween in October, Thanksgiving week in November, and the default chess look on other days.
+
+## Coaches
+
+Coaches are original characters with original portraits: Mira Calder (openings), Otto Brindle (tactics), Sable Quinn (endgames), Nia Voss (attack), Bram Ellison (defense), and Lumen Hart (combinations, anime-style). Gotham stays the original fictional bot.
+
+Call coach is available in computer, coach, and pass-and-play games. It is hidden in online play. The chosen coach suggests a legal move, highlights the from and to squares, and explains the idea.
+
+Play a coach starts a game against the selected coach. After each of your moves, that coach gives a live review: perfect, well, inaccuracy, mistake, or blunder, then replies.
 
 ## Customization
 
