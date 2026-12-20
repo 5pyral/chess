@@ -75,7 +75,6 @@ fun ChessApp(viewModel: ChessViewModel = viewModel()) {
             }
             if (state.pendingPromotion != null) PromotionDialog(state, viewModel::promote, viewModel::cancelPromotion)
             if (state.showReview) ReviewSheet(state, viewModel::closeReview, viewModel::newGame)
-            state.duel?.let { DuelScreen(it, state.season, viewModel::finishDuel) }
         }
     }
 }
@@ -165,21 +164,6 @@ private fun HomeScreen(state: ChessUiState, viewModel: ChessViewModel) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             MenuTile(state, "Saved games", Modifier.weight(1f)) { viewModel.go(Screen.SAVED) }
             MenuTile(state, "Board and pieces", Modifier.weight(1f)) { viewModel.go(Screen.CUSTOMIZE) }
-        }
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(state.season.panel).clickable { viewModel.setFpsDuels(!state.fpsDuels) }.padding(14.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("FPS capture duels", color = state.season.text, fontWeight = FontWeight.SemiBold)
-                Text(
-                    if (state.fpsDuels) "On. Captures start a first-person fight." else "Off. Captures work like normal chess.",
-                    color = state.season.text.copy(alpha = 0.85f),
-                    fontSize = 13.sp,
-                )
-            }
-            Text(if (state.fpsDuels) "On" else "Off", color = state.season.accent, fontWeight = FontWeight.Bold)
         }
         StrengthControls(state, viewModel)
         Button(onClick = viewModel::startBotGame, modifier = Modifier.fillMaxWidth()) { Text("Play selected bot") }

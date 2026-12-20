@@ -82,9 +82,7 @@ data class ChessUiState(
     val coachHint: CoachHint? = null,
     val liveReview: LiveReview? = null,
     val coachBusy: Boolean = false,
-    val fpsDuels: Boolean = true,
     val guestElo: Int = Elo.START,
-    val duel: CaptureDuel? = null,
 )
 
 class ChessViewModel(application: Application) : AndroidViewModel(application) {
@@ -109,7 +107,6 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
             username = accounts.currentUser(),
             stats = accounts.currentUser()?.let { statsStore.load(it) } ?: com.seamus.chess.data.PlayerStats(),
             season = HolidayUi.current(),
-            fpsDuels = appearance.fpsDuels,
             guestElo = appearance.guestElo,
         ),
     )
@@ -122,7 +119,7 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
 
     fun onSquareTap(square: Int) {
         val current = _state.value
-        if (!current.playerTurn || current.thinking || current.result.isOver() || current.pendingPromotion != null || current.duel != null) return
+        if (!current.playerTurn || current.thinking || current.result.isOver() || current.pendingPromotion != null) return
         val selected = current.selected
         val piece = game.board.squares[square]
         val mover = if (current.mode == PlayMode.LOCAL) game.board.side else game.playerSide
@@ -188,11 +185,6 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setPieces(id: String) {
         _state.update { it.copy(pieceStyle = id) }
-        savePrefs()
-    }
-
-    fun setFpsDuels(enabled: Boolean) {
-        _state.update { it.copy(fpsDuels = enabled) }
         savePrefs()
     }
 
@@ -289,7 +281,6 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
             season = _state.value.season,
             selectedCoachId = if (mode == PlayMode.COACH) saved.botId ?: _state.value.selectedCoachId else _state.value.selectedCoachId,
             selectedBotId = if (mode == PlayMode.COACH) _state.value.selectedBotId else saved.botId,
-            fpsDuels = _state.value.fpsDuels,
             guestElo = _state.value.guestElo,
         )
         if (!game.result().isOver() && (mode == PlayMode.BOT || mode == PlayMode.COACH) && game.board.side != game.playerSide) thinkBot()
@@ -421,22 +412,12 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
             selectedCoachId = _state.value.selectedCoachId,
             coachHint = null,
             liveReview = null,
-            fpsDuels = _state.value.fpsDuels,
             guestElo = _state.value.guestElo,
-            duel = null,
         )
         persist()
     }
 
     private fun playHuman(move: Move) {
-        if (shouldDuel(move)) {
-            beginDuel(move, byPlayer = true)
-            return
-        }
-        commitHuman(move)
-    }
-
-    private fun commitHuman(move: Move) {
         val captured = move.captured
         game.play(move)
         val last = game.played.last()
@@ -504,96 +485,18 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
                 afterGameOver()
                 return@launch
             }
-            if (shouldDuel(move)) {
-                _state.update { it.copy(thinking = false) }
-                beginDuel(move, byPlayer = false)
-                return@launch
+            val captured = move.captured
+            game.play(move)
+            val last = game.played.last()
+            val comment = when {
+                gotham -> Bots.commentary(game.board, last.move, -game.playerSide, playerJustMoved = false)
+                coachMode -> "${coach.name} played ${last.san}. Your move."
+                else -> "${opponentName()} played ${last.san}."
             }
-            commitBot(move, gotham, coachMode, coach.name)
-        }
-    }
-
-    private fun commitBot(move: Move, gotham: Boolean, coachMode: Boolean, coachName: String) {
-        val captured = move.captured
-        game.play(move)
-        val last = game.played.last()
-        val comment = when {
-            gotham -> Bots.commentary(game.board, last.move, -game.playerSide, playerJustMoved = false)
-            coachMode -> "$coachName played ${last.san}. Your move."
-            else -> "${opponentName()} played ${last.san}."
-        }
-        publish(last.move.from, last.move.to, captured, byPlayer = false)
-        persist()
-        _state.update { it.copy(thinking = false, commentary = comment) }
-        if (game.result().isOver()) afterGameOver()
-    }
-
-    private fun shouldDuel(move: Move): Boolean =
-        _state.value.fpsDuels && _state.value.mode != PlayMode.ONLINE && (move.captured != 0 || move.enPassant)
-
-    private fun beginDuel(move: Move, byPlayer: Boolean) {
-        val attacker = game.board.squares[move.from]
-        val defender = if (move.enPassant) {
-            game.board.squares[com.seamus.chess.engine.squareOf(com.seamus.chess.engine.fileOf(move.to), com.seamus.chess.engine.rankOf(move.from))]
-        } else {
-            move.captured
-        }
-        val local = _state.value.mode == PlayMode.LOCAL
-        val playerPiece = if (local || byPlayer) attacker else defender
-        val enemyPiece = if (local || byPlayer) defender else attacker
-        val playerAttacks = local || byPlayer
-        _state.update {
-            it.copy(
-                duel = CaptureDuel(move.from, move.to, move.promotion, byPlayer, playerPiece, enemyPiece, playerAttacks),
-                selected = null,
-                legalTargets = emptySet(),
-                pendingPromotion = null,
-                commentary = "Capture duel. Win the fight to decide the capture.",
-                playerTurn = false,
-            )
-        }
-    }
-
-    fun finishDuel(attackerWon: Boolean) {
-        val duel = _state.value.duel ?: return
-        val move = game.legalMoves().firstOrNull {
-            it.from == duel.from && it.to == duel.to && it.promotion == duel.promotion
-        }
-        if (move == null) {
-            _state.update { it.copy(duel = null, playerTurn = true) }
-            return
-        }
-        _state.update { it.copy(duel = null) }
-        if (attackerWon) {
-            if (duel.byPlayer) commitHuman(move) else {
-                val coach = Coaches.byId(_state.value.selectedCoachId)
-                val coachMode = _state.value.mode == PlayMode.COACH
-                val gotham = (coachMode && coach.id == "gotham") ||
-                    (!coachMode && (_state.value.selectedBotId == "gotham" || Bots.namedForLevel(_state.value.difficulty)?.gothamStyle == true))
-                commitBot(move, gotham, coachMode, coach.name)
-            }
-            return
-        }
-        game.failCapture(move)
-        persist()
-        publish(move.from, move.to, 0, byPlayer = duel.byPlayer)
-        _state.update {
-            it.copy(
-                commentary = "The capture failed. Pieces stay put and the turn passes.",
-                thinking = false,
-            )
-        }
-        if (game.result().isOver()) {
-            afterGameOver()
-        } else if (duel.byPlayer && (_state.value.mode == PlayMode.BOT || _state.value.mode == PlayMode.COACH)) {
-            thinkBot()
-        } else {
-            _state.update {
-                it.copy(
-                    playerTurn = _state.value.mode == PlayMode.LOCAL || game.board.side == game.playerSide,
-                    status = statusFor(game.result()),
-                )
-            }
+            publish(last.move.from, last.move.to, captured, byPlayer = false)
+            persist()
+            _state.update { it.copy(thinking = false, commentary = comment) }
+            if (game.result().isOver()) afterGameOver()
         }
     }
 
@@ -661,9 +564,7 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
                 coachHint = current.coachHint,
                 liveReview = current.liveReview,
                 coachBusy = current.coachBusy,
-                fpsDuels = current.fpsDuels,
                 guestElo = current.guestElo,
-                duel = current.duel,
                 playerTurn = when (current.mode) {
                     PlayMode.BOT, PlayMode.ONLINE, PlayMode.COACH -> game.board.side == game.playerSide && !game.result().isOver()
                     PlayMode.LOCAL -> !game.result().isOver()
@@ -746,7 +647,6 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
             current.copy(
                 boardTheme = _state.value.boardTheme,
                 pieceStyle = _state.value.pieceStyle,
-                fpsDuels = _state.value.fpsDuels,
             ),
         )
     }
@@ -759,7 +659,6 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
                 stats = username?.let { name -> statsStore.load(name) } ?: com.seamus.chess.data.PlayerStats(),
                 savedGames = games.list(username ?: "guest"),
                 guestElo = prefs.load().guestElo,
-                fpsDuels = prefs.load().fpsDuels,
             )
         }
     }

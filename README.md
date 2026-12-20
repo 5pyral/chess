@@ -42,11 +42,7 @@ Play a coach starts a game against the selected coach. After each of your moves,
 
 Coach portraits use a shared linocut print style. Bot pictures are unchanged. Gotham as a bot still uses the original rook portrait. Gotham as a coach uses a matching linocut rook portrait.
 
-## FPS capture duels
-
-FPS capture duels are on by default and can be switched off on the main menu. In computer, coach, and pass-and-play games, every capture starts a first-person duel between the two pieces. Online games skip duels so both phones stay in sync.
-
-On the phone, the left stick moves, dragging the right side aims, and Fire shoots. Piece type sets health, damage, speed, and range. If the attacker wins, the capture succeeds. If the defender wins, the capture fails, both pieces stay where they were, and the turn passes.
+Captures follow normal chess. The capturing piece takes the other piece immediately.
 
 ## Elo
 
