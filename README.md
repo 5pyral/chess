@@ -23,7 +23,7 @@ adb install chess.apk
 
 1. From Home, tap a bot or coach to play, continue a saved game, or choose pass and play or online play.
 2. You play White against the computer or a coach. Tap a piece, then tap a highlighted square.
-3. Use the slider to set the bot from Rookie to Grandmaster. Named bots jump the slider to Rookie, Club Player, King James, Gotham, Master, or Grandmaster. Each named bot has a picture and a short strength label. King James uses an original anime portrait.
+3. Use the slider to set the bot from Rookie to Grandmaster. Named bots jump the slider to Rookie, Club Player, Gotham, Master, or Grandmaster. King James sits above that slider: level 120, search depth 7, and 4.8 seconds a move, with no random or slack moves. Grandmaster is level 100, depth 5, and 3 seconds. Each named bot has a picture and a short strength label. King James uses an original anime portrait.
 4. If you lose a computer game or a coach game by checkmate or resignation, the loss review analyzes every move from both sides.
 
 ## Holiday screens
@@ -36,7 +36,7 @@ Captures follow normal chess. The capturing piece takes the other piece immediat
 
 ## Coaches
 
-Coaches are Mira Calder (openings), Otto Brindle (tactics), Sable Quinn (endgames), Nia Voss (attack), Bram Ellison (defense), Lumen Hart (combinations), King James (practical play), and Gotham (attack). King James is also a computer bot. Both King James portraits use the same original anime drawing. Each coach shows a short strength label and no biography. Gotham remains the original fictional rook character and is still available as a computer bot. Gotham is not affiliated with GothamChess and does not use that brand's likeness.
+Coaches are Mira Calder (openings), Otto Brindle (tactics), Sable Quinn (endgames), Nia Voss (attack), Bram Ellison (defense), Lumen Hart (combinations), King James (practical play), and Gotham (attack). King James is also a computer bot and the strongest coach: play level 120, hint search depth 7, and live-review depth 6. The other coaches play at levels 48 to 70 and search hints at depth 3. Both King James portraits use the same original anime drawing. Each coach shows a short strength label and no biography. Gotham remains the original fictional rook character and is still available as a computer bot. Gotham is not affiliated with GothamChess and does not use that brand's likeness.
 
 As a bot, Gotham plays from the computer list with attacking commentary. As a coach, Gotham can be called for a hint in any game except online play, and can be played with a live review after each of your moves. When you play Gotham as a coach, it still uses the attacking Gotham play style.
 
@@ -48,7 +48,7 @@ Coach portraits use a shared linocut print style, except King James, who uses th
 
 ## Elo
 
-Each player starts at 800 Elo. After a rated game, Elo changes by K × (score − expected score). Score is 1 for a win, 0.5 for a draw, and 0 for a loss. Expected score is 1 / (1 + 10^((opponent − player) / 400)). K is 32 for the first 30 games and 16 after that. Bot and coach opponents are rated 400 + 18 × level. Online opponents are rated 1200. Pass and play does not change Elo. Logged-in Elo is saved with stats. Guest Elo is saved on the device.
+Each player starts at 800 Elo. After a rated game, Elo changes by K × (score − expected score). Score is 1 for a win, 0.5 for a draw, and 0 for a loss. Expected score is 1 / (1 + 10^((opponent − player) / 400)). K is 32 for the first 30 games and 16 after that. Bot and coach opponents are rated 400 + 18 × level. Grandmaster is 2200. King James is 2560. Online opponents are rated 1200. Pass and play does not change Elo. Logged-in Elo is saved with stats. Guest Elo is saved on the device.
 
 ## Customization
 

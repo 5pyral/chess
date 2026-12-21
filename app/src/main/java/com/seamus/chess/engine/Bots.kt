@@ -25,7 +25,7 @@ object Bots {
         NamedBot(
             id = "james",
             name = "King James",
-            level = 52,
+            level = 120,
             focus = "Practical play",
         ),
         NamedBot(
@@ -40,6 +40,9 @@ object Bots {
     )
 
     fun strengthFor(level: Int): Strength {
+        if (level > 100) {
+            return Strength(level, "King James", 7, 4800, 0.0, 0, 0)
+        }
         val clamped = level.coerceIn(0, 100)
         val t = clamped / 100.0
         val depth = 1 + (t * 4.0).toInt()

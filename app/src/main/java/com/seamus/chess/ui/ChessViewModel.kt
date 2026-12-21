@@ -270,7 +270,11 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
         statsRecorded = saved.finished
         _state.value = snapshot(statusFor(game.result())).copy(
             screen = Screen.PLAY,
-            difficulty = saved.difficulty,
+            difficulty = when {
+                mode == PlayMode.COACH -> Coaches.byId(canonicalJames(saved.botId)).level
+                canonicalJames(saved.botId) == "james" -> Bots.named.first { it.id == "james" }.level
+                else -> saved.difficulty
+            },
             boardTheme = _state.value.boardTheme,
             pieceStyle = _state.value.pieceStyle,
             username = _state.value.username,

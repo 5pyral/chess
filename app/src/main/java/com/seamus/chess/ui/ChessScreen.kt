@@ -254,7 +254,7 @@ private fun BotPicker(state: ChessUiState, viewModel: ChessViewModel) {
             PortraitCard(
                 season = state.season,
                 title = bot.name,
-                subtitle = "Level ${bot.level}",
+                subtitle = bot.focus,
                 image = Portraits.bot(bot.id),
                 selected = state.selectedBotId == bot.id,
                 width = 108.dp,
@@ -616,7 +616,11 @@ private fun StrengthControls(state: ChessUiState, viewModel: ChessViewModel) {
             Text(Bots.strengthFor(state.difficulty).label, color = state.season.accent, fontWeight = FontWeight.Bold)
             Text("Grandmaster", color = state.season.text, fontSize = 12.sp)
         }
-        Slider(value = state.difficulty.toFloat(), onValueChange = { viewModel.setDifficulty(it.toInt()) }, valueRange = 0f..100f)
+        Slider(
+            value = state.difficulty.coerceIn(0, 100).toFloat(),
+            onValueChange = { viewModel.setDifficulty(it.toInt()) },
+            valueRange = 0f..100f,
+        )
         BotPicker(state, viewModel)
     }
 }

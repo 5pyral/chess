@@ -7,7 +7,7 @@ object Elo {
     const val START = 800
     const val ONLINE_OPPONENT = 1200
 
-    fun botRating(level: Int): Int = 400 + level.coerceIn(0, 100) * 18
+    fun botRating(level: Int): Int = 400 + level.coerceIn(0, 120) * 18
 
     fun expected(player: Int, opponent: Int): Double =
         1.0 / (1.0 + 10.0.pow((opponent - player) / 400.0))

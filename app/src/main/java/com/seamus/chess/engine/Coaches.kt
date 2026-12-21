@@ -31,7 +31,7 @@ object Coaches {
         Coach("nia", "Nia Voss", "Attack", 66),
         Coach("bram", "Bram Ellison", "Defense", 58),
         Coach("lumen", "Lumen Hart", "Combinations", 64),
-        Coach("james", "King James", "Practical play", 52),
+        Coach("james", "King James", "Practical play", 120),
         Coach("gotham", "Gotham", "Attack", 64),
     )
 
@@ -40,15 +40,27 @@ object Coaches {
         return all.firstOrNull { it.id == key } ?: all.first()
     }
 
+    fun hintLimits(coach: Coach): SearchLimits =
+        if (coach.id == "james") SearchLimits(maxDepth = 7, timeMs = 2800)
+        else SearchLimits(maxDepth = 3, timeMs = 450)
+
+    fun reviewLimits(coach: Coach): SearchLimits =
+        if (coach.id == "james") SearchLimits(maxDepth = 6, timeMs = 2200)
+        else SearchLimits(maxDepth = 3, timeMs = 350)
+
+    fun replyLimits(coach: Coach): SearchLimits =
+        if (coach.id == "james") SearchLimits(maxDepth = 5, timeMs = 1400)
+        else SearchLimits(maxDepth = 2, timeMs = 220)
+
     fun hint(board: Board, coach: Coach, search: Search = Search()): CoachHint? {
-        val result = search.search(board, SearchLimits(maxDepth = 3, timeMs = 450))
+        val result = search.search(board, hintLimits(coach))
         val move = result.move ?: return null
         val san = Notation.san(board, move)
         return CoachHint(coach.id, move.from, move.to, san, hintText(coach, san, board.inCheck()))
     }
 
     fun liveReview(before: Board, played: Move, coach: Coach, search: Search = Search()): LiveReview {
-        val best = search.search(before, SearchLimits(maxDepth = 3, timeMs = 350))
+        val best = search.search(before, reviewLimits(coach))
         val bestMove = best.move
         val bestSan = if (bestMove != null) Notation.san(before, bestMove) else Notation.san(before, played)
         val playedSan = Notation.san(before, played)
@@ -60,7 +72,7 @@ object Coaches {
         val playedScore = if (afterPlayed.generateLegalMoves().isEmpty() && afterPlayed.inCheck()) {
             Search.MATE
         } else {
-            -search.search(afterPlayed, SearchLimits(maxDepth = 2, timeMs = 220)).score
+            -search.search(afterPlayed, replyLimits(coach)).score
         }
         val same = bestMove != null && bestMove.from == played.from && bestMove.to == played.to && bestMove.promotion == played.promotion
         val loss = if (same) 0 else (bestScore - playedScore).coerceAtLeast(0)
