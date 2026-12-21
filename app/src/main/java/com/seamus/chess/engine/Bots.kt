@@ -23,6 +23,12 @@ object Bots {
         NamedBot("rookie", "Rookie", 8, "Hangs pieces and barely looks ahead."),
         NamedBot("club", "Club Player", 32, "Solid club moves with occasional slips."),
         NamedBot(
+            id = "seamus",
+            name = "Seamus",
+            level = 52,
+            blurb = "Practical play, a clear plan, and a patient king.",
+        ),
+        NamedBot(
             id = "gotham",
             name = "Gotham",
             level = 64,

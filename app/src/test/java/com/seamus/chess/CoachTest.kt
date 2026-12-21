@@ -12,15 +12,16 @@ import org.junit.Test
 class CoachTest {
     @Test
     fun coachesAreOriginalNamedCharacters() {
-        assertEquals(7, Coaches.all.size)
+        assertEquals(8, Coaches.all.size)
         val names = Coaches.all.map { it.name }
         assertEquals(
-            listOf("Mira Calder", "Otto Brindle", "Sable Quinn", "Nia Voss", "Bram Ellison", "Lumen Hart", "Gotham"),
+            listOf("Mira Calder", "Otto Brindle", "Sable Quinn", "Nia Voss", "Bram Ellison", "Lumen Hart", "Seamus", "Gotham"),
             names,
         )
         assertTrue(names.none { it.contains("Levy", ignoreCase = true) || it.contains("Gojo", ignoreCase = true) })
         assertEquals("Gotham", Coaches.byId("gotham").name)
         assertTrue(com.seamus.chess.engine.Bots.named.any { it.id == "gotham" && it.name == "Gotham" })
+        assertTrue(com.seamus.chess.engine.Bots.named.any { it.id == "seamus" && it.name == "Seamus" })
     }
 
     @Test
@@ -57,6 +58,22 @@ class CoachTest {
         val review = Coaches.liveReview(board, move!!, coach)
         assertEquals("d4", review.playedSan)
         assertTrue(review.text.contains("d4"))
+    }
+
+    @Test
+    fun seamusCoachCanHintAndReview() {
+        val board = Board.start()
+        val coach = Coaches.byId("seamus")
+        assertEquals("Seamus", coach.name)
+        val hint = Coaches.hint(board, coach)
+        assertNotNull(hint)
+        assertTrue(board.generateLegalMoves().any { it.from == hint!!.from && it.to == hint.to })
+        assertTrue(hint!!.text.contains("clear plan"))
+        val move = board.moveFromUci("e2e4")
+        assertNotNull(move)
+        val review = Coaches.liveReview(board, move!!, coach)
+        assertEquals("e4", review.playedSan)
+        assertTrue(review.text.contains("e4"))
     }
 
     @Test

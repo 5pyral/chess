@@ -32,6 +32,7 @@ object Coaches {
         Coach("nia", "Nia Voss", "Attack", 66, "Pushes initiative and king safety questions."),
         Coach("bram", "Bram Ellison", "Defense", 58, "Steadies the position before counterplay."),
         Coach("lumen", "Lumen Hart", "Combinations", 64, "Anime-style coach who looks for sparkling combinations."),
+        Coach("seamus", "Seamus", "Practical play", 52, "Looks for a clear plan and keeps the king safe."),
         Coach(
             "gotham",
             "Gotham",
@@ -86,6 +87,7 @@ object Coaches {
             "nia" -> "Keep the initiative. $san puts pressure where it matters."
             "bram" -> "Stay solid. $san covers the important squares."
             "lumen" -> "Look for a combination. $san opens a lively line."
+            "seamus" -> "Keep a clear plan. $san gets the pieces working together."
             "gotham" -> "Attack with $san. Make the opponent answer a threat."
             else -> "Look for a combination. $san opens a lively line."
         }
@@ -106,6 +108,7 @@ object Coaches {
             "nia" -> " If you attack, keep your own king covered."
             "bram" -> " Repair loose pieces before you start a new plan."
             "lumen" -> " After that, look for a follow-up tactic."
+            "seamus" -> " Next, check the plan before you rush a capture."
             "gotham" -> " Next, keep the initiative and watch the enemy king."
             else -> " After that, look for a follow-up tactic."
         }
