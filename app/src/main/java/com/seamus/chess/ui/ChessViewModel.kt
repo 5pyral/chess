@@ -279,8 +279,8 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
             flipped = saved.playerSide == BLACK,
             commentary = "Resumed saved game.",
             season = _state.value.season,
-            selectedCoachId = if (mode == PlayMode.COACH) saved.botId ?: _state.value.selectedCoachId else _state.value.selectedCoachId,
-            selectedBotId = if (mode == PlayMode.COACH) _state.value.selectedBotId else saved.botId,
+            selectedCoachId = if (mode == PlayMode.COACH) canonicalJames(saved.botId) ?: _state.value.selectedCoachId else _state.value.selectedCoachId,
+            selectedBotId = if (mode == PlayMode.COACH) _state.value.selectedBotId else canonicalJames(saved.botId),
             guestElo = _state.value.guestElo,
         )
         if (!game.result().isOver() && (mode == PlayMode.BOT || mode == PlayMode.COACH) && game.board.side != game.playerSide) thinkBot()
@@ -749,7 +749,7 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun opponentName(): String {
         if (_state.value.mode == PlayMode.COACH) return Coaches.byId(_state.value.selectedCoachId).name
-        val named = Bots.named.find { it.id == _state.value.selectedBotId }
+        val named = Bots.named.find { it.id == canonicalJames(_state.value.selectedBotId) }
         return named?.name ?: Bots.strengthFor(_state.value.difficulty).label
     }
 
@@ -785,3 +785,5 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
         super.onCleared()
     }
 }
+
+private fun canonicalJames(id: String?): String? = if (id == "seamus") "james" else id
