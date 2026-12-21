@@ -287,7 +287,7 @@ private fun CoachScreen(state: ChessUiState, viewModel: ChessViewModel) {
             }
         }
         Text(
-            "Call a coach for a hint in any game except online play, or play a coach for a live review after each of your moves. A game with a coach uses that coach's full piece design. Your half of the board keeps your chosen board, and the other half uses the coach's board.",
+            "Call a coach for a hint in any game except online play, or play a coach for a live review after each of your moves. Your half keeps your board and piece style. A piece uses the coach's full design only while it stands on the coach's half.",
             color = state.season.text.copy(alpha = 0.8f),
             fontSize = 13.sp,
         )
@@ -360,7 +360,7 @@ private fun PlayScreen(state: ChessUiState, viewModel: ChessViewModel) {
                     }
                     if (coachLookOn(state)) {
                         val look = Coaches.lookFor(state.selectedCoachId)
-                        Text("Your half keeps your board. Far half: ${look.boardName}. Pieces: ${look.pieceName}", color = state.season.text.copy(alpha = 0.78f), fontSize = 12.sp)
+                        Text("Your half keeps your board and pieces. Far half: ${look.boardName} and ${look.pieceName}", color = state.season.text.copy(alpha = 0.78f), fontSize = 12.sp)
                     }
                 }
             }
@@ -678,8 +678,11 @@ private fun shownBoard(state: ChessUiState, rank: Int): BoardTheme {
     return if (playerHalf) playerTheme else Appearance.board(Coaches.lookFor(state.selectedCoachId).boardId)
 }
 
-private fun shownPieces(state: ChessUiState): String =
-    if (coachLookOn(state)) Coaches.lookFor(state.selectedCoachId).pieceId else state.pieceStyle
+private fun shownPieces(state: ChessUiState, rank: Int): String {
+    if (!coachLookOn(state)) return state.pieceStyle
+    val playerHalf = if (state.flipped) rank >= 4 else rank < 4
+    return if (playerHalf) state.pieceStyle else Coaches.lookFor(state.selectedCoachId).pieceId
+}
 
 @Composable
 private fun ChessBoard(state: ChessUiState, onTap: (Int) -> Unit, modifier: Modifier = Modifier) {
@@ -724,7 +727,7 @@ private fun ChessBoard(state: ChessUiState, onTap: (Int) -> Unit, modifier: Modi
                         BoardWash(theme, light, Modifier.fillMaxSize())
                         PieceArt(
                             piece,
-                            shownPieces(state),
+                            shownPieces(state, rank),
                             Modifier.fillMaxSize().padding(2.dp).graphicsLayer { scaleX = selectedScale; scaleY = selectedScale },
                         )
                         if (square in state.legalTargets) {

@@ -44,7 +44,7 @@ Call coach is available in computer, coach, and pass-and-play games. It is hidde
 
 Play a coach starts a game against the selected coach. After each of your moves, that coach gives a live review: perfect, well, inaccuracy, mistake, or blunder, then replies.
 
-While a game with a coach is active, every piece uses that coach's full original design, and the board splits in half. Your half keeps the board you chose. The other half uses that coach's board. This happens in play-coach games and when you call a coach in a computer or pass-and-play game. Choosing another coach after that switches the look again. Online games keep the board and pieces you picked.
+While a game with a coach is active, the board splits in half. Your half keeps the board and piece style you chose. The other half uses that coach's board. A piece switches to that coach's full original design only while it stands on the coach's half. This happens in play-coach games and when you call a coach in a computer or pass-and-play game. Choosing another coach after that switches the look again. Online games keep the board and pieces you picked.
 
 - Mira Calder: First Light board, Dawn pieces
 - Otto Brindle: Crossfire board, Spark pieces
