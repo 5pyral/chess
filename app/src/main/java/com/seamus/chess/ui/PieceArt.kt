@@ -219,6 +219,43 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.ink(path: Path, fil
     drawPath(path, line, style = Stroke(2.3f))
 }
 
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.goldCrown(cx: Float, top: Float, w: Float, gold: Color) {
+    val crown = Path().apply {
+        moveTo(cx - w * 0.16f, top + w * 0.12f)
+        lineTo(cx - w * 0.16f, top + w * 0.04f)
+        lineTo(cx - w * 0.08f, top + w * 0.09f)
+        lineTo(cx, top)
+        lineTo(cx + w * 0.08f, top + w * 0.09f)
+        lineTo(cx + w * 0.16f, top + w * 0.04f)
+        lineTo(cx + w * 0.16f, top + w * 0.12f)
+        close()
+    }
+    drawPath(crown, gold)
+    drawPath(crown, Color(0xFF6A4A10), style = Stroke(1.6f))
+    drawCircle(gold, w * 0.025f, Offset(cx - w * 0.16f, top + w * 0.04f))
+    drawCircle(gold, w * 0.03f, Offset(cx, top))
+    drawCircle(gold, w * 0.025f, Offset(cx + w * 0.16f, top + w * 0.04f))
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.slitEyes(cx: Float, cy: Float, w: Float) {
+    val glow = Color(0xFFFF9A2A)
+    val core = Color(0xFFFFE2A0)
+    fun eye(left: Boolean) {
+        val dir = if (left) -1f else 1f
+        drawOval(glow.copy(alpha = 0.35f), Offset(cx + dir * w * 0.11f - w * 0.07f, cy - w * 0.035f), Size(w * 0.14f, w * 0.07f))
+        val slit = Path().apply {
+            moveTo(cx + dir * w * 0.04f, cy + w * 0.01f)
+            lineTo(cx + dir * w * 0.13f, cy - w * 0.025f)
+            lineTo(cx + dir * w * 0.12f, cy + w * 0.02f)
+            close()
+        }
+        drawPath(slit, glow)
+        drawPath(slit, core, style = Stroke(1.2f))
+    }
+    eye(true)
+    eye(false)
+}
+
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDawnSet(type: Int, fill: Color, line: Color, accent: Color) {
     val w = size.minDimension
     val cx = size.width / 2f
@@ -300,6 +337,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDawnSet(type: I
             drawCircle(accent, w * 0.05f, Offset(cx, size.height * 0.22f), style = Stroke(2f))
         }
     }
+    drawCircle(accent, w * 0.07f, Offset(cx, size.height * 0.58f))
+    drawCircle(line, w * 0.07f, Offset(cx, size.height * 0.58f), style = Stroke(1.6f))
 }
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSparkSet(type: Int, fill: Color, line: Color, accent: Color) {
@@ -377,7 +416,16 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSparkSet(type: 
             close()
         }, fill, line)
     }
-    drawLine(accent, Offset(cx - w * 0.04f, size.height * 0.52f), Offset(cx + w * 0.06f, size.height * 0.40f), 2.2f)
+    val bolt = Path().apply {
+        moveTo(cx + w * 0.02f, size.height * 0.42f)
+        lineTo(cx - w * 0.06f, size.height * 0.56f)
+        lineTo(cx + w * 0.01f, size.height * 0.56f)
+        lineTo(cx - w * 0.04f, size.height * 0.70f)
+        lineTo(cx + w * 0.10f, size.height * 0.52f)
+        lineTo(cx + w * 0.02f, size.height * 0.52f)
+        close()
+    }
+    drawPath(bolt, accent)
 }
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCrescentSet(type: Int, fill: Color, line: Color, accent: Color) {
@@ -447,6 +495,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCrescentSet(typ
             drawArc(accent, 200f, 140f, false, Offset(cx - w * 0.10f, size.height * 0.16f), Size(w * 0.20f, w * 0.16f), style = Stroke(2.2f))
         }
     }
+    drawArc(accent, 50f, 250f, false, Offset(cx - w * 0.10f, size.height * 0.50f), Size(w * 0.20f, w * 0.20f), style = Stroke(2.6f))
 }
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRushSet(type: Int, fill: Color, line: Color, accent: Color) {
@@ -518,7 +567,12 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRushSet(type: I
             close()
         }, fill, line)
     }
-    drawLine(accent, Offset(cx - w * 0.10f, size.height * 0.62f), Offset(cx + w * 0.12f, size.height * 0.50f), 2.4f)
+    val chevron = Path().apply {
+        moveTo(cx - w * 0.12f, size.height * 0.62f)
+        lineTo(cx + w * 0.04f, size.height * 0.50f)
+        lineTo(cx - w * 0.12f, size.height * 0.42f)
+    }
+    drawPath(chevron, accent, style = Stroke(3f))
 }
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawShieldSet(type: Int, fill: Color, line: Color, accent: Color) {
@@ -561,7 +615,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawShieldSet(type:
             drawLine(accent, Offset(cx - w * 0.06f, size.height * 0.22f), Offset(cx + w * 0.06f, size.height * 0.22f), 2.4f)
         }
     }
-    if (type != KING) drawLine(accent, Offset(cx, size.height * 0.40f), Offset(cx, size.height * 0.62f), 2f)
+    drawLine(accent, Offset(cx - w * 0.12f, size.height * 0.48f), Offset(cx + w * 0.12f, size.height * 0.48f), 3f)
+    drawLine(accent, Offset(cx, size.height * 0.36f), Offset(cx, size.height * 0.64f), 3f)
 }
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFacetSet(type: Int, fill: Color, line: Color, accent: Color) {
@@ -602,124 +657,149 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFacetSet(type: 
         QUEEN -> ink(gem(size.height * 0.12f, w * 0.22f, size.height * 0.36f), fill, line)
         else -> ink(gem(size.height * 0.14f, w * 0.20f, size.height * 0.38f), fill, line)
     }
-    drawLine(accent, Offset(cx, size.height * 0.28f), Offset(cx + w * 0.08f, size.height * 0.48f), 1.8f)
-    drawLine(accent, Offset(cx, size.height * 0.28f), Offset(cx - w * 0.08f, size.height * 0.48f), 1.8f)
+    val facet = Path().apply {
+        moveTo(cx, size.height * 0.40f)
+        lineTo(cx + w * 0.08f, size.height * 0.52f)
+        lineTo(cx, size.height * 0.64f)
+        lineTo(cx - w * 0.08f, size.height * 0.52f)
+        close()
+    }
+    drawPath(facet, accent, style = Stroke(2.4f))
 }
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCrownSet(type: Int, fill: Color, line: Color, accent: Color) {
     val w = size.minDimension
     val cx = size.width / 2f
-    val base = size.height * 0.80f
-    drawRect(fill, Offset(cx - w * 0.22f, base - w * 0.05f), Size(w * 0.44f, w * 0.10f))
-    drawRect(accent, Offset(cx - w * 0.22f, base - w * 0.05f), Size(w * 0.44f, w * 0.10f), style = Stroke(2f))
+    val base = size.height * 0.82f
+    val gold = Color(0xFFE2B84A)
+    drawRoundRect(fill, Offset(cx - w * 0.24f, base - w * 0.08f), Size(w * 0.48f, w * 0.12f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(4f, 4f))
+    drawRoundRect(gold, Offset(cx - w * 0.24f, base - w * 0.08f), Size(w * 0.48f, w * 0.12f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(4f, 4f), style = Stroke(2.4f))
     when (type) {
         PAWN -> {
-            drawCircle(fill, w * 0.11f, Offset(cx, size.height * 0.32f))
-            drawCircle(line, w * 0.11f, Offset(cx, size.height * 0.32f), style = Stroke(2.2f))
-            drawRect(fill, Offset(cx - w * 0.07f, size.height * 0.42f), Size(w * 0.14f, base - size.height * 0.46f))
-            drawRect(line, Offset(cx - w * 0.07f, size.height * 0.42f), Size(w * 0.14f, base - size.height * 0.46f), style = Stroke(2.2f))
-            drawLine(accent, Offset(cx - w * 0.08f, size.height * 0.24f), Offset(cx + w * 0.08f, size.height * 0.24f), 2.2f)
+            drawCircle(fill, w * 0.12f, Offset(cx, size.height * 0.46f))
+            drawCircle(gold, w * 0.12f, Offset(cx, size.height * 0.46f), style = Stroke(2.2f))
+            drawRect(fill, Offset(cx - w * 0.08f, size.height * 0.54f), Size(w * 0.16f, base - size.height * 0.58f))
+            drawRect(gold, Offset(cx - w * 0.08f, size.height * 0.54f), Size(w * 0.16f, base - size.height * 0.58f), style = Stroke(2f))
+            goldCrown(cx, size.height * 0.22f, w * 0.85f, gold)
         }
-        KNIGHT -> ink(Path().apply {
-            moveTo(cx - w * 0.16f, base - w * 0.04f)
-            lineTo(cx - w * 0.14f, size.height * 0.46f)
-            quadraticTo(cx - w * 0.18f, size.height * 0.28f, cx, size.height * 0.20f)
-            lineTo(cx + w * 0.06f, size.height * 0.30f)
-            lineTo(cx + w * 0.20f, size.height * 0.36f)
-            lineTo(cx + w * 0.08f, size.height * 0.48f)
-            lineTo(cx + w * 0.16f, base - w * 0.04f)
-            close()
-        }, fill, line)
+        KNIGHT -> {
+            ink(Path().apply {
+                moveTo(cx - w * 0.16f, base - w * 0.06f)
+                lineTo(cx - w * 0.18f, size.height * 0.58f)
+                quadraticTo(cx - w * 0.20f, size.height * 0.40f, cx - w * 0.02f, size.height * 0.34f)
+                lineTo(cx + w * 0.04f, size.height * 0.42f)
+                lineTo(cx + w * 0.20f, size.height * 0.46f)
+                lineTo(cx + w * 0.08f, size.height * 0.56f)
+                lineTo(cx + w * 0.16f, base - w * 0.06f)
+                close()
+            }, fill, gold)
+            goldCrown(cx - w * 0.02f, size.height * 0.16f, w * 0.9f, gold)
+        }
         BISHOP -> {
             ink(Path().apply {
-                moveTo(cx, size.height * 0.14f)
-                lineTo(cx + w * 0.12f, size.height * 0.36f)
-                lineTo(cx + w * 0.08f, base - w * 0.04f)
-                lineTo(cx - w * 0.08f, base - w * 0.04f)
-                lineTo(cx - w * 0.12f, size.height * 0.36f)
+                moveTo(cx, size.height * 0.34f)
+                lineTo(cx + w * 0.14f, size.height * 0.52f)
+                lineTo(cx + w * 0.10f, base - w * 0.06f)
+                lineTo(cx - w * 0.10f, base - w * 0.06f)
+                lineTo(cx - w * 0.14f, size.height * 0.52f)
                 close()
-            }, fill, line)
-            drawLine(accent, Offset(cx - w * 0.04f, size.height * 0.28f), Offset(cx + w * 0.05f, size.height * 0.40f), 2.2f)
+            }, fill, gold)
+            goldCrown(cx, size.height * 0.16f, w, gold)
+            drawLine(gold, Offset(cx, size.height * 0.40f), Offset(cx, size.height * 0.62f), 2.2f)
         }
         ROOK -> {
-            drawRect(fill, Offset(cx - w * 0.16f, size.height * 0.34f), Size(w * 0.32f, base - size.height * 0.38f))
-            drawRect(line, Offset(cx - w * 0.16f, size.height * 0.34f), Size(w * 0.32f, base - size.height * 0.38f), style = Stroke(2.2f))
-            drawRect(fill, Offset(cx - w * 0.20f, size.height * 0.22f), Size(w * 0.10f, w * 0.14f))
-            drawRect(fill, Offset(cx - w * 0.05f, size.height * 0.22f), Size(w * 0.10f, w * 0.14f))
-            drawRect(fill, Offset(cx + w * 0.10f, size.height * 0.22f), Size(w * 0.10f, w * 0.14f))
-            drawLine(accent, Offset(cx - w * 0.16f, size.height * 0.40f), Offset(cx + w * 0.16f, size.height * 0.40f), 2f)
+            drawRect(fill, Offset(cx - w * 0.16f, size.height * 0.42f), Size(w * 0.32f, base - size.height * 0.48f))
+            drawRect(gold, Offset(cx - w * 0.16f, size.height * 0.42f), Size(w * 0.32f, base - size.height * 0.48f), style = Stroke(2.2f))
+            drawRect(fill, Offset(cx - w * 0.20f, size.height * 0.32f), Size(w * 0.10f, w * 0.12f))
+            drawRect(fill, Offset(cx - w * 0.05f, size.height * 0.32f), Size(w * 0.10f, w * 0.12f))
+            drawRect(fill, Offset(cx + w * 0.10f, size.height * 0.32f), Size(w * 0.10f, w * 0.12f))
+            goldCrown(cx, size.height * 0.14f, w, gold)
         }
-        QUEEN -> ink(Path().apply {
-            moveTo(cx - w * 0.16f, base - w * 0.04f)
-            lineTo(cx - w * 0.12f, size.height * 0.46f)
-            lineTo(cx - w * 0.18f, size.height * 0.24f)
-            lineTo(cx - w * 0.06f, size.height * 0.34f)
-            lineTo(cx, size.height * 0.16f)
-            lineTo(cx + w * 0.06f, size.height * 0.34f)
-            lineTo(cx + w * 0.18f, size.height * 0.24f)
-            lineTo(cx + w * 0.12f, size.height * 0.46f)
-            lineTo(cx + w * 0.16f, base - w * 0.04f)
-            close()
-        }, fill, line)
+        QUEEN -> {
+            ink(Path().apply {
+                moveTo(cx - w * 0.16f, base - w * 0.06f)
+                lineTo(cx - w * 0.18f, size.height * 0.50f)
+                lineTo(cx + w * 0.18f, size.height * 0.50f)
+                lineTo(cx + w * 0.16f, base - w * 0.06f)
+                close()
+            }, fill, gold)
+            goldCrown(cx, size.height * 0.14f, w * 1.15f, gold)
+            drawCircle(gold, w * 0.035f, Offset(cx - w * 0.10f, size.height * 0.40f))
+            drawCircle(gold, w * 0.035f, Offset(cx, size.height * 0.38f))
+            drawCircle(gold, w * 0.035f, Offset(cx + w * 0.10f, size.height * 0.40f))
+        }
         else -> {
             ink(Path().apply {
-                moveTo(cx - w * 0.16f, base - w * 0.04f)
-                lineTo(cx - w * 0.14f, size.height * 0.40f)
-                lineTo(cx - w * 0.18f, size.height * 0.26f)
-                lineTo(cx - w * 0.06f, size.height * 0.32f)
-                lineTo(cx, size.height * 0.14f)
-                lineTo(cx + w * 0.06f, size.height * 0.32f)
-                lineTo(cx + w * 0.18f, size.height * 0.26f)
-                lineTo(cx + w * 0.14f, size.height * 0.40f)
-                lineTo(cx + w * 0.16f, base - w * 0.04f)
+                moveTo(cx - w * 0.17f, base - w * 0.06f)
+                lineTo(cx - w * 0.18f, size.height * 0.48f)
+                lineTo(cx + w * 0.18f, size.height * 0.48f)
+                lineTo(cx + w * 0.17f, base - w * 0.06f)
                 close()
-            }, fill, line)
-            drawLine(accent, Offset(cx - w * 0.12f, size.height * 0.36f), Offset(cx + w * 0.12f, size.height * 0.36f), 2.2f)
+            }, fill, gold)
+            goldCrown(cx, size.height * 0.12f, w * 1.2f, gold)
+            drawLine(gold, Offset(cx, size.height * 0.08f), Offset(cx, size.height * 0.16f), 2.6f)
+            drawLine(gold, Offset(cx - w * 0.05f, size.height * 0.12f), Offset(cx + w * 0.05f, size.height * 0.12f), 2.6f)
+            drawLine(gold, Offset(cx - w * 0.14f, size.height * 0.56f), Offset(cx + w * 0.14f, size.height * 0.56f), 2.4f)
         }
     }
+    drawLine(gold, Offset(cx - w * 0.16f, base - w * 0.02f), Offset(cx + w * 0.16f, base - w * 0.02f), 2.2f)
 }
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLanternSet(type: Int, fill: Color, line: Color, accent: Color) {
     val w = size.minDimension
     val cx = size.width / 2f
-    val base = size.height * 0.80f
-    fun lamp(top: Float, wide: Float, tall: Float) {
-        drawLine(line, Offset(cx, top - w * 0.06f), Offset(cx, top), 2.2f)
-        drawRoundRect(fill, Offset(cx - wide, top), Size(wide * 2f, tall), cornerRadius = androidx.compose.ui.geometry.CornerRadius(8f, 8f))
-        drawRoundRect(line, Offset(cx - wide, top), Size(wide * 2f, tall), cornerRadius = androidx.compose.ui.geometry.CornerRadius(8f, 8f), style = Stroke(2.3f))
-        drawLine(accent, Offset(cx, top + w * 0.04f), Offset(cx, top + tall - w * 0.04f), 2f)
-        drawLine(accent, Offset(cx - wide + w * 0.03f, top + tall * 0.5f), Offset(cx + wide - w * 0.03f, top + tall * 0.5f), 1.8f)
+    val base = size.height * 0.84f
+    val stone = if (fill.red + fill.green + fill.blue > 1.4f) Color(0xFFD8CBB8) else Color(0xFF1A1614)
+    val edge = if (stone == Color(0xFF1A1614)) Color(0xFF3A322C) else Color(0xFF5A4A3C)
+    fun rookBody(top: Float, wide: Float, tall: Float, merlons: Int) {
+        drawRect(stone, Offset(cx - wide, top), Size(wide * 2f, tall))
+        drawRect(edge, Offset(cx - wide, top), Size(wide * 2f, tall), style = Stroke(2.2f))
+        val slot = (wide * 2f) / (merlons * 2f - 1f)
+        for (i in 0 until merlons) {
+            val x = cx - wide + i * slot * 2f
+            drawRect(stone, Offset(x, top - w * 0.10f), Size(slot, w * 0.12f))
+            drawRect(edge, Offset(x, top - w * 0.10f), Size(slot, w * 0.12f), style = Stroke(1.6f))
+        }
+        drawLine(Color(0xFF000000).copy(alpha = 0.35f), Offset(cx - wide * 0.3f, top + tall * 0.2f), Offset(cx + wide * 0.2f, top + tall * 0.7f), 1.4f)
     }
     when (type) {
-        PAWN -> lamp(size.height * 0.30f, w * 0.12f, w * 0.32f)
-        KNIGHT -> {
-            ink(Path().apply {
-                moveTo(cx - w * 0.16f, base)
-                lineTo(cx - w * 0.12f, size.height * 0.48f)
-                lineTo(cx - w * 0.02f, size.height * 0.26f)
-                lineTo(cx + w * 0.16f, size.height * 0.34f)
-                lineTo(cx + w * 0.06f, size.height * 0.46f)
-                lineTo(cx + w * 0.16f, base)
-                close()
-            }, fill, line)
-            drawRoundRect(accent, Offset(cx - w * 0.02f, size.height * 0.34f), Size(w * 0.10f, w * 0.12f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(3f, 3f), style = Stroke(2f))
+        PAWN -> {
+            rookBody(size.height * 0.40f, w * 0.14f, base - size.height * 0.40f, 3)
+            slitEyes(cx, size.height * 0.54f, w * 0.85f)
         }
-        BISHOP -> lamp(size.height * 0.20f, w * 0.13f, w * 0.46f)
+        KNIGHT -> {
+            rookBody(size.height * 0.46f, w * 0.16f, base - size.height * 0.46f, 3)
+            ink(Path().apply {
+                moveTo(cx - w * 0.16f, size.height * 0.50f)
+                lineTo(cx - w * 0.10f, size.height * 0.30f)
+                lineTo(cx + w * 0.02f, size.height * 0.22f)
+                lineTo(cx + w * 0.18f, size.height * 0.34f)
+                lineTo(cx + w * 0.08f, size.height * 0.42f)
+                lineTo(cx + w * 0.16f, size.height * 0.50f)
+                close()
+            }, stone, edge)
+            slitEyes(cx + w * 0.02f, size.height * 0.34f, w * 0.7f)
+        }
+        BISHOP -> {
+            rookBody(size.height * 0.36f, w * 0.15f, base - size.height * 0.36f, 3)
+            slitEyes(cx, size.height * 0.50f, w * 0.9f)
+        }
         ROOK -> {
-            lamp(size.height * 0.24f, w * 0.18f, w * 0.42f)
-            drawRect(fill, Offset(cx - w * 0.20f, size.height * 0.20f), Size(w * 0.40f, w * 0.06f))
+            rookBody(size.height * 0.32f, w * 0.18f, base - size.height * 0.32f, 4)
+            slitEyes(cx, size.height * 0.48f, w)
         }
         QUEEN -> {
-            lamp(size.height * 0.22f, w * 0.16f, w * 0.44f)
-            drawCircle(accent, w * 0.04f, Offset(cx, size.height * 0.16f), style = Stroke(2f))
+            rookBody(size.height * 0.30f, w * 0.17f, base - size.height * 0.30f, 5)
+            slitEyes(cx, size.height * 0.46f, w)
         }
         else -> {
-            lamp(size.height * 0.24f, w * 0.17f, w * 0.42f)
-            drawLine(accent, Offset(cx, size.height * 0.12f), Offset(cx, size.height * 0.22f), 2.4f)
-            drawLine(accent, Offset(cx - w * 0.06f, size.height * 0.16f), Offset(cx + w * 0.06f, size.height * 0.16f), 2.4f)
+            rookBody(size.height * 0.28f, w * 0.18f, base - size.height * 0.28f, 5)
+            slitEyes(cx, size.height * 0.46f, w)
+            drawLine(Color(0xFFFF9A2A), Offset(cx - w * 0.16f, size.height * 0.62f), Offset(cx + w * 0.10f, size.height * 0.74f), 1.8f)
         }
     }
-    drawRect(fill, Offset(cx - w * 0.18f, base - w * 0.04f), Size(w * 0.36f, w * 0.08f))
+    drawRect(stone, Offset(cx - w * 0.22f, base - w * 0.04f), Size(w * 0.44f, w * 0.08f))
+    drawRect(edge, Offset(cx - w * 0.22f, base - w * 0.04f), Size(w * 0.44f, w * 0.08f), style = Stroke(1.8f))
 }
 
 private data class CoachPalette(
@@ -731,14 +811,14 @@ private data class CoachPalette(
 )
 
 private fun coachPalette(styleId: String): CoachPalette = when (styleId) {
-    "mira-dawn" -> CoachPalette(Color(0xFFFFF6DE), Color(0xFF2F4A34), Color(0xFF6A5430), Color(0xFFF4E2B0), Color(0xFFE0A020))
-    "otto-spark" -> CoachPalette(Color(0xFFFFF1DC), Color(0xFF2A2118), Color(0xFF6A3A20), Color(0xFFFFD2A8), Color(0xFFFF7A3D))
-    "sable-crescent" -> CoachPalette(Color(0xFFF4F7FD), Color(0xFF1C2438), Color(0xFF4A5878), Color(0xFFD5DDF0), Color(0xFF9BB7E8))
-    "nia-rush" -> CoachPalette(Color(0xFFFFF0EC), Color(0xFF4A1820), Color(0xFF8A3038), Color(0xFFFFD0C8), Color(0xFFFF5A68))
-    "bram-shield" -> CoachPalette(Color(0xFFF7F4EA), Color(0xFF2C3830), Color(0xFF4E5C4A), Color(0xFFE4E0D2), Color(0xFF7D9A78))
-    "lumen-facet" -> CoachPalette(Color(0xFFF2FFFD), Color(0xFF24304A), Color(0xFF2E6A68), Color(0xFFC8F4EE), Color(0xFF3ED0C4))
-    "james-crown" -> CoachPalette(Color(0xFFFFF6D8), Color(0xFF1A140C), Color(0xFF6A5420), Color(0xFFF0D48A), Color(0xFFE2B84A))
-    else -> CoachPalette(Color(0xFFFFF4E6), Color(0xFF1C1410), Color(0xFF6A4030), Color(0xFFF0D2B0), Color(0xFFE08A48))
+    "mira-dawn" -> CoachPalette(Color(0xFFFFF4C8), Color(0xFF245C38), Color(0xFF8A5A10), Color(0xFFFFE7A0), Color(0xFFFFC14A))
+    "otto-spark" -> CoachPalette(Color(0xFFFFE2B8), Color(0xFF3A1808), Color(0xFF8A2808), Color(0xFFFFB070), Color(0xFFFF5A12))
+    "sable-crescent" -> CoachPalette(Color(0xFFE8F0FF), Color(0xFF12182C), Color(0xFF2A3C68), Color(0xFFC5D4FF), Color(0xFF8EB0FF))
+    "nia-rush" -> CoachPalette(Color(0xFFFFD0C4), Color(0xFF5A1018), Color(0xFF8A1820), Color(0xFFFFB0A4), Color(0xFFFF3048))
+    "bram-shield" -> CoachPalette(Color(0xFFE7F0D8), Color(0xFF1C3324), Color(0xFF2E5A38), Color(0xFFD5E8C4), Color(0xFF6FBF72))
+    "lumen-facet" -> CoachPalette(Color(0xFFD8FFFF), Color(0xFF102848), Color(0xFF0E6A78), Color(0xFF9AF0FF), Color(0xFF3DFFF0))
+    "james-crown" -> CoachPalette(Color(0xFFFFF8E4), Color(0xFF140E08), Color(0xFF8A6410), Color(0xFFF0D48A), Color(0xFFE2B84A))
+    else -> CoachPalette(Color(0xFFD8CBB8), Color(0xFF1A1614), Color(0xFF5A4A3C), Color(0xFF3A322C), Color(0xFFFF9A2A))
 }
 
 private fun letter(piece: Int): String {

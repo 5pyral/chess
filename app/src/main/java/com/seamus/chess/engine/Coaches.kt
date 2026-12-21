@@ -61,7 +61,7 @@ object Coaches {
         CoachLook("bram", "bram-keep", "Stonekeep", "bram-shield", "Shield pieces"),
         CoachLook("lumen", "lumen-prism", "Prism Court", "lumen-facet", "Facet pieces"),
         CoachLook("james", "james-ink", "Crown Ink", "james-crown", "Ink crown pieces"),
-        CoachLook("gotham", "gotham-lantern", "Rook Lantern", "gotham-marks", "Lantern pieces"),
+        CoachLook("gotham", "gotham-lantern", "Rook Lantern", "gotham-marks", "Rook eye pieces"),
     )
 
     fun hintLimits(coach: Coach): SearchLimits =

@@ -59,14 +59,14 @@ object Appearance {
             name = "Night seals",
             blurb = "Original talisman pieces inspired by a dark sorcery mood. No characters or logos.",
         ),
-        PieceStyle("mira-dawn", "Dawn pieces", "Full sunrise pieces: petals, rays, and a sun crown."),
-        PieceStyle("otto-spark", "Spark pieces", "Full shard pieces with sharp points and jagged towers."),
-        PieceStyle("sable-crescent", "Crescent pieces", "Full crescent pieces with curved heads and moon crowns."),
-        PieceStyle("nia-rush", "Rush pieces", "Full forward-leaning pieces built like arrows and spears."),
-        PieceStyle("bram-shield", "Shield pieces", "Full shield pieces and a squat keep rook."),
-        PieceStyle("lumen-facet", "Facet pieces", "Full gem-cut pieces with crystal heads and prism towers."),
-        PieceStyle("james-crown", "Ink crown pieces", "Full ink court pieces with gold rims and court crowns."),
-        PieceStyle("gotham-marks", "Lantern pieces", "Full lantern pieces with lamp bodies and window lines."),
+        PieceStyle("mira-dawn", "Dawn pieces", "Round sunrise pieces in cream and leaf green."),
+        PieceStyle("otto-spark", "Spark pieces", "Jagged orange shards with sharp points."),
+        PieceStyle("sable-crescent", "Crescent pieces", "Tall moon curves in silver and midnight blue."),
+        PieceStyle("nia-rush", "Rush pieces", "Forward red arrows and spear shapes."),
+        PieceStyle("bram-shield", "Shield pieces", "Wide green shields and a squat keep."),
+        PieceStyle("lumen-facet", "Facet pieces", "Bright teal crystals and prism towers."),
+        PieceStyle("james-crown", "Ink crown pieces", "Royal pieces with gold crowns on every piece."),
+        PieceStyle("gotham-marks", "Rook eye pieces", "Dark stone rooks with glowing orange slit eyes."),
     )
 
     val coachPieceIds = setOf(

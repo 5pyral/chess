@@ -53,9 +53,9 @@ While a game with a coach is active, the board splits in half. Your half keeps t
 - Bram Ellison: Stonekeep board, Shield pieces
 - Lumen Hart: Prism Court board, Facet pieces
 - King James: Crown Ink board, Ink crown pieces
-- Gotham: Rook Lantern board, Lantern pieces
+- Gotham: Rook Lantern board, Rook eye pieces
 
-These looks use original names and drawings. They do not use Domain Expansion, Jujutsu Kaisen names, characters, outfits, or other copyrighted looks. King James stays the strongest bot and coach.
+King James pieces are a royal set with gold crowns. Gotham pieces are the original fictional rook, with glowing orange slit eyes like the Gotham coach portrait. These looks use original names and drawings. They do not use Domain Expansion, Jujutsu Kaisen names, characters, outfits, or other copyrighted looks. King James stays the strongest bot and coach.
 
 Coach portraits use a shared linocut print style, except King James, who uses the original anime portrait. The King James bot uses that same portrait. Gotham as a bot still uses the original rook portrait. Gotham as a coach uses a matching linocut rook portrait.
 
@@ -67,7 +67,7 @@ Each player starts at 800 Elo. After a rated game, Elo changes by K Ã— (score âˆ
 
 Board styles: Classic felt, Walnut, Ice, Midnight, Night Technique, plus each coach's board: First Light, Crossfire, Long Quiet, Red Current, Stonekeep, Prism Court, Crown Ink, and Rook Lantern.
 
-Piece styles: Classic 2D, Sculpted 3D, Invisible, Letters, Neon outline, Night seals, plus each coach's pieces: Dawn, Spark, Crescent, Rush, Shield, Facet, Ink crown, and Lantern.
+Piece styles: Classic 2D, Sculpted 3D, Invisible, Letters, Neon outline, Night seals, plus each coach's pieces: Dawn, Spark, Crescent, Rush, Shield, Facet, Ink crown, and Rook eye.
 
 Invisible pieces hide the artwork. Last-move squares, check, and legal-move marks stay visible so the game can still be played.
 
