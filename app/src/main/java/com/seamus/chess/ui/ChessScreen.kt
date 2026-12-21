@@ -154,7 +154,7 @@ private fun HomeScreen(state: ChessUiState, viewModel: ChessViewModel) {
                 PortraitCard(
                     season = state.season,
                     title = bot.name,
-                    subtitle = bot.blurb,
+                    subtitle = bot.focus,
                     image = Portraits.bot(bot.id),
                     selected = state.selectedBotId == bot.id,
                     width = 132.dp,
@@ -283,12 +283,11 @@ private fun CoachScreen(state: ChessUiState, viewModel: ChessViewModel) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(selected.name, color = state.season.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     Text(selected.focus, color = state.season.accent, fontWeight = FontWeight.SemiBold)
-                    Text(selected.blurb, color = state.season.text.copy(alpha = 0.85f), fontSize = 13.sp)
                 }
             }
         }
         Text(
-            "Original characters, including Gotham the fictional rook. Call a coach for a hint in any game except online play, or play a coach for a live review after each of your moves.",
+            "Call a coach for a hint in any game except online play, or play a coach for a live review after each of your moves.",
             color = state.season.text.copy(alpha = 0.8f),
             fontSize = 13.sp,
         )
@@ -308,7 +307,7 @@ private fun CoachScreen(state: ChessUiState, viewModel: ChessViewModel) {
                     )
                     Column {
                         Text(coach.name, color = state.season.text, fontWeight = FontWeight.SemiBold)
-                        Text("${coach.focus} · ${coach.blurb}", color = state.season.text.copy(alpha = 0.8f), fontSize = 13.sp)
+                        Text(coach.focus, color = state.season.text.copy(alpha = 0.8f), fontSize = 13.sp)
                     }
                 }
             }
@@ -365,8 +364,22 @@ private fun PlayScreen(state: ChessUiState, viewModel: ChessViewModel) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(state.commentary, color = state.season.text.copy(alpha = 0.92f), fontSize = 13.sp)
-            state.coachHint?.let {
-                Text("Coach suggests ${it.san}", color = state.season.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            state.coachHint?.let { hint ->
+                val coach = Coaches.byId(hint.coachId)
+                RaisedCard(state.season, Modifier.fillMaxWidth()) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Image(
+                            painter = painterResource(Portraits.coach(hint.coachId)),
+                            contentDescription = coach.name,
+                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)),
+                            contentScale = ContentScale.Crop,
+                        )
+                        Column {
+                            Text("${coach.name} suggests ${hint.san}", color = state.season.accent, fontWeight = FontWeight.SemiBold)
+                            Text(hint.text, color = state.season.text.copy(alpha = 0.9f), fontSize = 13.sp)
+                        }
+                    }
+                }
             }
             state.liveReview?.let { review ->
                 RaisedCard(state.season, Modifier.fillMaxWidth()) {
@@ -590,7 +603,7 @@ private fun opponentLine(state: ChessUiState): String = when (state.mode) {
     PlayMode.BOT -> {
         val named = Bots.named.find { it.id == state.selectedBotId }
         val strength = Bots.strengthFor(state.difficulty)
-        if (named != null) "${named.name} · ${named.blurb}"
+        if (named != null) "${named.name} · ${named.focus}"
         else "Custom strength · ${strength.label} · depth ${strength.depth} · ${strength.timeMs} ms"
     }
 }
@@ -785,23 +798,40 @@ private fun ReviewSheet(state: ChessUiState, onClose: () -> Unit, onNewGame: () 
                 }
                 ReviewBlock(
                     state,
+                    "Every move",
+                    if (review.moves.isEmpty()) "No moves to review."
+                    else review.moves.joinToString("\n") { move ->
+                        val who = if (move.byPlayer) "You" else "Opponent"
+                        val mark = if (move.byPlayer) "${move.moveNumber}." else "${move.moveNumber}..."
+                        "$mark $who ${move.san} · ${ReviewEngine.gradeLabel(move.grade)}. Better: ${move.bestSan}."
+                    },
+                )
+                ReviewBlock(
+                    state,
                     "What to do better",
                     if (review.doBetter.isEmpty()) "No move lost more than a small fraction of a pawn against the engine's choice."
                     else review.doBetter.joinToString("\n") { move ->
-                        "Move ${move.moveNumber}: ${move.san} (${ReviewEngine.pawns(move.evalBeforeCp)} → ${ReviewEngine.pawns(move.evalAfterCp)}). Better: ${move.bestSan}."
+                        val who = if (move.byPlayer) "You" else "Opponent"
+                        "Move ${move.moveNumber}: $who ${move.san} (${ReviewEngine.pawns(move.evalBeforeCp)} → ${ReviewEngine.pawns(move.evalAfterCp)}). Better: ${move.bestSan}."
                     },
                 )
                 ReviewBlock(
                     state,
                     "What was played well",
                     if (review.playedWell.isEmpty()) "No near-best moves outside the perfect list."
-                    else review.playedWell.joinToString(", ") { "${it.moveNumber}. ${it.san}" },
+                    else review.playedWell.joinToString(", ") { move ->
+                        val who = if (move.byPlayer) "You" else "Opponent"
+                        "${move.moveNumber}. $who ${move.san}"
+                    },
                 )
                 ReviewBlock(
                     state,
                     "What was played perfectly",
                     if (review.playedPerfectly.isEmpty()) "No move matched the engine's first choice."
-                    else review.playedPerfectly.joinToString(", ") { "${it.moveNumber}. ${it.san}" },
+                    else review.playedPerfectly.joinToString(", ") { move ->
+                        val who = if (move.byPlayer) "You" else "Opponent"
+                        "${move.moveNumber}. $who ${move.san}"
+                    },
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

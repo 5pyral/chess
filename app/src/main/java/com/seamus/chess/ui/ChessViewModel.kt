@@ -519,13 +519,13 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun startReview() {
         reviewJob?.cancel()
-        _state.update { it.copy(showReview = true, review = null, reviewProgress = "Analyzing your moves…") }
+        _state.update { it.copy(showReview = true, review = null, reviewProgress = "Analyzing every move…") }
         reviewJob = viewModelScope.launch {
             val review = withContext(Dispatchers.Default) {
                 ReviewEngine.analyze(
                     game = game,
                     onProgress = { done, total ->
-                        _state.update { state -> state.copy(reviewProgress = "Analyzed $done of $total player moves") }
+                        _state.update { state -> state.copy(reviewProgress = "Analyzed $done of $total moves") }
                     },
                     cancelled = { reviewJob?.isCancelled == true },
                 )

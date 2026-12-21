@@ -5,7 +5,6 @@ data class Coach(
     val name: String,
     val focus: String,
     val level: Int,
-    val blurb: String,
 )
 
 data class CoachHint(
@@ -26,20 +25,14 @@ data class LiveReview(
 
 object Coaches {
     val all = listOf(
-        Coach("mira", "Mira Calder", "Openings", 48, "Patient coach who likes clean development."),
-        Coach("otto", "Otto Brindle", "Tactics", 62, "Looks for forks, pins, and loose pieces."),
-        Coach("sable", "Sable Quinn", "Endgames", 70, "Talks about king activity and pawn races."),
-        Coach("nia", "Nia Voss", "Attack", 66, "Pushes initiative and king safety questions."),
-        Coach("bram", "Bram Ellison", "Defense", 58, "Steadies the position before counterplay."),
-        Coach("lumen", "Lumen Hart", "Combinations", 64, "Anime-style coach who looks for sparkling combinations."),
-        Coach("james", "James", "Practical play", 52, "Looks for a clear plan and keeps the king safe."),
-        Coach(
-            "gotham",
-            "Gotham",
-            "Attack",
-            64,
-            "Original fictional rook coach. Attacking advice and live reviews. Not affiliated with GothamChess.",
-        ),
+        Coach("mira", "Mira Calder", "Openings", 48),
+        Coach("otto", "Otto Brindle", "Tactics", 62),
+        Coach("sable", "Sable Quinn", "Endgames", 70),
+        Coach("nia", "Nia Voss", "Attack", 66),
+        Coach("bram", "Bram Ellison", "Defense", 58),
+        Coach("lumen", "Lumen Hart", "Combinations", 64),
+        Coach("james", "King James", "Practical play", 52),
+        Coach("gotham", "Gotham", "Attack", 64),
     )
 
     fun byId(id: String?): Coach {

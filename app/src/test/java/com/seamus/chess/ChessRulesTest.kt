@@ -108,7 +108,9 @@ class ChessRulesTest {
         // Finish with a resignation so the review has a lost game to inspect.
         game.resign(WHITE)
         val review = ReviewEngine.analyze(game)
-        assertTrue(review.moves.isNotEmpty())
+        assertEquals(game.played.size, review.moves.size)
+        assertTrue(review.moves.any { it.byPlayer })
+        assertTrue(review.moves.any { !it.byPlayer })
         assertTrue(review.howYouCouldHaveWon.isNotBlank())
         assertTrue(review.playedPerfectly.isNotEmpty() || review.playedWell.isNotEmpty() || review.doBetter.isNotEmpty())
     }

@@ -15,15 +15,17 @@ class CoachTest {
         assertEquals(8, Coaches.all.size)
         val names = Coaches.all.map { it.name }
         assertEquals(
-            listOf("Mira Calder", "Otto Brindle", "Sable Quinn", "Nia Voss", "Bram Ellison", "Lumen Hart", "James", "Gotham"),
+            listOf("Mira Calder", "Otto Brindle", "Sable Quinn", "Nia Voss", "Bram Ellison", "Lumen Hart", "King James", "Gotham"),
             names,
         )
         assertTrue(names.none { it.contains("Levy", ignoreCase = true) || it.contains("Gojo", ignoreCase = true) })
         assertEquals("Gotham", Coaches.byId("gotham").name)
         assertTrue(com.seamus.chess.engine.Bots.named.any { it.id == "gotham" && it.name == "Gotham" })
-        assertTrue(com.seamus.chess.engine.Bots.named.any { it.id == "james" && it.name == "James" })
-        assertEquals("James", Coaches.byId("james").name)
-        assertEquals("James", Coaches.byId("seamus").name)
+        assertTrue(com.seamus.chess.engine.Bots.named.any { it.id == "james" && it.name == "King James" })
+        assertEquals("King James", Coaches.byId("james").name)
+        assertEquals("King James", Coaches.byId("seamus").name)
+        assertTrue(Coaches.all.all { it.focus.isNotBlank() })
+        assertTrue(com.seamus.chess.engine.Bots.named.all { it.focus.isNotBlank() })
     }
 
     @Test
@@ -66,7 +68,7 @@ class CoachTest {
     fun jamesCoachCanHintAndReview() {
         val board = Board.start()
         val coach = Coaches.byId("james")
-        assertEquals("James", coach.name)
+        assertEquals("King James", coach.name)
         val hint = Coaches.hint(board, coach)
         assertNotNull(hint)
         assertTrue(board.generateLegalMoves().any { it.from == hint!!.from && it.to == hint.to })

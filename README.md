@@ -23,8 +23,8 @@ adb install chess.apk
 
 1. From Home, tap a bot or coach to play, continue a saved game, or choose pass and play or online play.
 2. You play White against the computer or a coach. Tap a piece, then tap a highlighted square.
-3. Use the slider to set the bot from Rookie to Grandmaster. Named bots jump the slider to Rookie, Club Player, James, Gotham, Master, or Grandmaster. Each named bot has a picture. James uses an original anime portrait.
-4. If you lose a computer game or a coach game by checkmate or resignation, the loss review analyzes every move you played.
+3. Use the slider to set the bot from Rookie to Grandmaster. Named bots jump the slider to Rookie, Club Player, King James, Gotham, Master, or Grandmaster. Each named bot has a picture and a short strength label. King James uses an original anime portrait.
+4. If you lose a computer game or a coach game by checkmate or resignation, the loss review analyzes every move from both sides.
 
 ## Holiday screens
 
@@ -36,15 +36,15 @@ Captures follow normal chess. The capturing piece takes the other piece immediat
 
 ## Coaches
 
-Coaches are Mira Calder (openings), Otto Brindle (tactics), Sable Quinn (endgames), Nia Voss (attack), Bram Ellison (defense), Lumen Hart (combinations, anime-style), James (practical play), and Gotham (attack). James is also a computer bot. Both James portraits use the same original anime drawing, based on Seamus's photo, in a new original outfit. Gotham remains the original fictional rook character and is still available as a computer bot. Gotham is not affiliated with GothamChess and does not use that brand's likeness.
+Coaches are Mira Calder (openings), Otto Brindle (tactics), Sable Quinn (endgames), Nia Voss (attack), Bram Ellison (defense), Lumen Hart (combinations), King James (practical play), and Gotham (attack). King James is also a computer bot. Both King James portraits use the same original anime drawing. Each coach shows a short strength label and no biography. Gotham remains the original fictional rook character and is still available as a computer bot. Gotham is not affiliated with GothamChess and does not use that brand's likeness.
 
 As a bot, Gotham plays from the computer list with attacking commentary. As a coach, Gotham can be called for a hint in any game except online play, and can be played with a live review after each of your moves. When you play Gotham as a coach, it still uses the attacking Gotham play style.
 
-Call coach is available in computer, coach, and pass-and-play games. It is hidden in online play. The chosen coach suggests a legal move, highlights the from and to squares, and explains the idea.
+Call coach is available in computer, coach, and pass-and-play games. It is hidden in online play. The chosen coach's picture appears with the hint, the suggested legal move, and highlights on the from and to squares.
 
 Play a coach starts a game against the selected coach. After each of your moves, that coach gives a live review: perfect, well, inaccuracy, mistake, or blunder, then replies.
 
-Coach portraits use a shared linocut print style, except James, who uses the original anime portrait. The James bot uses that same portrait. Gotham as a bot still uses the original rook portrait. Gotham as a coach uses a matching linocut rook portrait.
+Coach portraits use a shared linocut print style, except King James, who uses the original anime portrait. The King James bot uses that same portrait. Gotham as a bot still uses the original rook portrait. Gotham as a coach uses a matching linocut rook portrait.
 
 ## Elo
 
