@@ -28,7 +28,11 @@ adb install chess.apk
 
 ## Holiday screens
 
-The in-app colors, title, and greeting follow the calendar, using the same dates as the launcher icon. December uses the Christmas Chess theme. Other seasons are New Year on January 1, Valentine on February 14, St. Patrick on March 17, Halloween in October, Thanksgiving week in November, and the default chess look on other days.
+The in-app colors, title, and greeting follow the calendar, using the same dates as the launcher icon. December uses the Christmas Chess theme. Other seasons are New Year on January 1, Valentine on February 14, St. Patrick on March 17, Halloween in October, Thanksgiving week in November, and the default chess look on other days. Each season paints a moving backdrop, glowing cards, and an Elo ring on the home and stats screens.
+
+The game screen keeps the board large on a phone. Opponent status, captures, coach chips, and moves sit in a compact strip under the board so a tap still lands on a square.
+
+Captures follow normal chess. The capturing piece takes the other piece immediately.
 
 ## Coaches
 
@@ -41,8 +45,6 @@ Call coach is available in computer, coach, and pass-and-play games. It is hidde
 Play a coach starts a game against the selected coach. After each of your moves, that coach gives a live review: perfect, well, inaccuracy, mistake, or blunder, then replies.
 
 Coach portraits use a shared linocut print style. Bot pictures are unchanged. Gotham as a bot still uses the original rook portrait. Gotham as a coach uses a matching linocut rook portrait.
-
-Captures follow normal chess. The capturing piece takes the other piece immediately.
 
 ## Elo
 
