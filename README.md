@@ -44,6 +44,19 @@ Call coach is available in computer, coach, and pass-and-play games. It is hidde
 
 Play a coach starts a game against the selected coach. After each of your moves, that coach gives a live review: perfect, well, inaccuracy, mistake, or blunder, then replies.
 
+While a game with a coach is active, the board and pieces switch to that coach's original anime style. That includes play-coach games, and it also starts when you call a coach in a computer or pass-and-play game. Choosing another coach after that switches the look again. Online games keep the board you picked.
+
+- Mira Calder: First Light board, Dawn pieces
+- Otto Brindle: Crossfire board, Spark pieces
+- Sable Quinn: Long Quiet board, Crescent pieces
+- Nia Voss: Red Current board, Rush pieces
+- Bram Ellison: Stonekeep board, Shield pieces
+- Lumen Hart: Prism Court board, Facet pieces
+- King James: Crown Ink board, Ink crown pieces
+- Gotham: Rook Lantern board, Lantern pieces
+
+These looks use original names and drawings. They do not use Domain Expansion, Jujutsu Kaisen names, characters, outfits, or other copyrighted looks. King James stays the strongest bot and coach.
+
 Coach portraits use a shared linocut print style, except King James, who uses the original anime portrait. The King James bot uses that same portrait. Gotham as a bot still uses the original rook portrait. Gotham as a coach uses a matching linocut rook portrait.
 
 ## Elo
@@ -52,9 +65,9 @@ Each player starts at 800 Elo. After a rated game, Elo changes by K Ã— (score âˆ
 
 ## Customization
 
-Board styles: Classic felt, Walnut, Ice, Midnight, Night Technique.
+Board styles: Classic felt, Walnut, Ice, Midnight, Night Technique, plus each coach's board: First Light, Crossfire, Long Quiet, Red Current, Stonekeep, Prism Court, Crown Ink, and Rook Lantern.
 
-Piece styles: Classic 2D, Sculpted 3D, Invisible, Letters, Neon outline, Night seals.
+Piece styles: Classic 2D, Sculpted 3D, Invisible, Letters, Neon outline, Night seals, plus each coach's pieces: Dawn, Spark, Crescent, Rush, Shield, Facet, Ink crown, and Lantern.
 
 Invisible pieces hide the artwork. Last-move squares, check, and legal-move marks stay visible so the game can still be played.
 

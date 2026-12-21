@@ -26,6 +26,18 @@ class CoachTest {
         assertEquals("King James", Coaches.byId("seamus").name)
         assertTrue(Coaches.all.all { it.focus.isNotBlank() })
         assertTrue(com.seamus.chess.engine.Bots.named.all { it.focus.isNotBlank() })
+        val looks = Coaches.all.map { Coaches.lookFor(it.id) }
+        assertEquals(Coaches.all.map { it.id }, looks.map { it.coachId })
+        assertEquals(looks.size, looks.map { it.boardId }.toSet().size)
+        assertEquals(looks.size, looks.map { it.pieceId }.toSet().size)
+        assertEquals(looks.size, looks.map { it.boardName }.toSet().size)
+        val banned = listOf("Domain Expansion", "Jujutsu", "Gojo", "Levy", "Infinite Void")
+        looks.forEach { look ->
+            val text = "${look.boardName} ${look.pieceName}"
+            assertTrue(banned.none { text.contains(it, ignoreCase = true) })
+        }
+        assertEquals("Crown Ink", Coaches.lookFor("james").boardName)
+        assertEquals("Crown Ink", Coaches.lookFor("seamus").boardName)
     }
 
     @Test

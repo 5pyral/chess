@@ -7,6 +7,14 @@ data class Coach(
     val level: Int,
 )
 
+data class CoachLook(
+    val coachId: String,
+    val boardId: String,
+    val boardName: String,
+    val pieceId: String,
+    val pieceName: String,
+)
+
 data class CoachHint(
     val coachId: String,
     val from: Int,
@@ -39,6 +47,22 @@ object Coaches {
         val key = if (id == "seamus") "james" else id
         return all.firstOrNull { it.id == key } ?: all.first()
     }
+
+    fun lookFor(id: String?): CoachLook {
+        val coach = byId(id)
+        return looks.first { it.coachId == coach.id }
+    }
+
+    private val looks = listOf(
+        CoachLook("mira", "mira-light", "First Light", "mira-dawn", "Dawn pieces"),
+        CoachLook("otto", "otto-cross", "Crossfire", "otto-spark", "Spark pieces"),
+        CoachLook("sable", "sable-quiet", "Long Quiet", "sable-crescent", "Crescent pieces"),
+        CoachLook("nia", "nia-current", "Red Current", "nia-rush", "Rush pieces"),
+        CoachLook("bram", "bram-keep", "Stonekeep", "bram-shield", "Shield pieces"),
+        CoachLook("lumen", "lumen-prism", "Prism Court", "lumen-facet", "Facet pieces"),
+        CoachLook("james", "james-ink", "Crown Ink", "james-crown", "Ink crown pieces"),
+        CoachLook("gotham", "gotham-lantern", "Rook Lantern", "gotham-marks", "Lantern pieces"),
+    )
 
     fun hintLimits(coach: Coach): SearchLimits =
         if (coach.id == "james") SearchLimits(maxDepth = 7, timeMs = 2800)

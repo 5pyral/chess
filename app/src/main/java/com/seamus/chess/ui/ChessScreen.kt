@@ -287,8 +287,15 @@ private fun CoachScreen(state: ChessUiState, viewModel: ChessViewModel) {
             }
         }
         Text(
-            "Call a coach for a hint in any game except online play, or play a coach for a live review after each of your moves.",
+            "Call a coach for a hint in any game except online play, or play a coach for a live review after each of your moves. A game with a coach uses that coach's original board and pieces.",
             color = state.season.text.copy(alpha = 0.8f),
+            fontSize = 13.sp,
+        )
+        val selectedLook = Coaches.lookFor(selected.id)
+        Text(
+            "${selectedLook.boardName} board · ${selectedLook.pieceName}",
+            color = state.season.accent,
+            fontWeight = FontWeight.SemiBold,
             fontSize = 13.sp,
         )
         Coaches.all.forEach { coach ->
@@ -308,6 +315,7 @@ private fun CoachScreen(state: ChessUiState, viewModel: ChessViewModel) {
                     Column {
                         Text(coach.name, color = state.season.text, fontWeight = FontWeight.SemiBold)
                         Text(coach.focus, color = state.season.text.copy(alpha = 0.8f), fontSize = 13.sp)
+                        Text(Coaches.lookFor(coach.id).boardName, color = state.season.accent, fontSize = 12.sp)
                     }
                 }
             }
@@ -349,6 +357,10 @@ private fun PlayScreen(state: ChessUiState, viewModel: ChessViewModel) {
                     Text(state.status, color = state.season.accent, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                     if (state.mode == PlayMode.ONLINE) {
                         Text(state.onlineStatus, color = state.season.text.copy(alpha = 0.8f), fontSize = 12.sp)
+                    }
+                    if (coachLookOn(state)) {
+                        val look = Coaches.lookFor(state.selectedCoachId)
+                        Text("${look.boardName} · ${look.pieceName}", color = state.season.text.copy(alpha = 0.78f), fontSize = 12.sp)
                     }
                 }
             }
@@ -656,9 +668,19 @@ private fun ChipRow(options: List<Pair<String, String>>, selected: String, onPic
     }
 }
 
+private fun coachLookOn(state: ChessUiState): Boolean =
+    state.screen == Screen.PLAY && state.coachLookActive && state.mode != PlayMode.ONLINE
+
+private fun shownBoard(state: ChessUiState): BoardTheme =
+    if (coachLookOn(state)) Appearance.board(Coaches.lookFor(state.selectedCoachId).boardId)
+    else Appearance.board(state.boardTheme)
+
+private fun shownPieces(state: ChessUiState): String =
+    if (coachLookOn(state)) Coaches.lookFor(state.selectedCoachId).pieceId else state.pieceStyle
+
 @Composable
 private fun ChessBoard(state: ChessUiState, onTap: (Int) -> Unit, modifier: Modifier = Modifier) {
-    val theme = Appearance.board(state.boardTheme)
+    val theme = shownBoard(state)
     val ranks = if (state.flipped) 0..7 else 7 downTo 0
     val files = if (state.flipped) 7 downTo 0 else 0..7
     val checkPulse = rememberInfiniteTransition(label = "check")
@@ -695,9 +717,10 @@ private fun ChessBoard(state: ChessUiState, onTap: (Int) -> Unit, modifier: Modi
                         contentAlignment = Alignment.Center,
                     ) {
                         val piece = state.squares[square]
+                        BoardWash(theme, light, Modifier.fillMaxSize())
                         PieceArt(
                             piece,
-                            state.pieceStyle,
+                            shownPieces(state),
                             Modifier.fillMaxSize().padding(2.dp).graphicsLayer { scaleX = selectedScale; scaleY = selectedScale },
                         )
                         if (square in state.legalTargets) {

@@ -83,6 +83,7 @@ data class ChessUiState(
     val liveReview: LiveReview? = null,
     val coachBusy: Boolean = false,
     val guestElo: Int = Elo.START,
+    val coachLookActive: Boolean = false,
 )
 
 class ChessViewModel(application: Application) : AndroidViewModel(application) {
@@ -204,7 +205,10 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectCoach(coach: Coach) {
-        _state.update { it.copy(selectedCoachId = coach.id) }
+        _state.update {
+            val switchLook = it.screen == Screen.PLAY && it.mode != PlayMode.ONLINE && (it.mode == PlayMode.COACH || it.coachLookActive)
+            it.copy(selectedCoachId = coach.id, coachLookActive = it.coachLookActive || switchLook)
+        }
     }
 
     fun startCoachGame() {
@@ -225,7 +229,13 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
         if (current.mode == PlayMode.ONLINE || current.result.isOver() || current.thinking || current.coachBusy || !current.playerTurn) return
         val coach = Coaches.byId(current.selectedCoachId)
         val board = game.board.copy()
-        _state.update { it.copy(coachBusy = true, commentary = "${coach.name} is looking at the board…") }
+        _state.update {
+            it.copy(
+                coachBusy = true,
+                coachLookActive = true,
+                commentary = "${coach.name} is looking at the board…",
+            )
+        }
         viewModelScope.launch {
             val hint = withContext(Dispatchers.Default) { Coaches.hint(board, coach, Search()) }
             _state.update {
@@ -286,6 +296,7 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
             selectedCoachId = if (mode == PlayMode.COACH) canonicalJames(saved.botId) ?: _state.value.selectedCoachId else _state.value.selectedCoachId,
             selectedBotId = if (mode == PlayMode.COACH) _state.value.selectedBotId else canonicalJames(saved.botId),
             guestElo = _state.value.guestElo,
+            coachLookActive = mode == PlayMode.COACH,
         )
         if (!game.result().isOver() && (mode == PlayMode.BOT || mode == PlayMode.COACH) && game.board.side != game.playerSide) thinkBot()
     }
@@ -417,6 +428,7 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
             coachHint = null,
             liveReview = null,
             guestElo = _state.value.guestElo,
+            coachLookActive = mode == PlayMode.COACH,
         )
         persist()
     }
@@ -569,6 +581,7 @@ class ChessViewModel(application: Application) : AndroidViewModel(application) {
                 liveReview = current.liveReview,
                 coachBusy = current.coachBusy,
                 guestElo = current.guestElo,
+                coachLookActive = current.coachLookActive,
                 playerTurn = when (current.mode) {
                     PlayMode.BOT, PlayMode.ONLINE, PlayMode.COACH -> game.board.side == game.playerSide && !game.result().isOver()
                     PlayMode.LOCAL -> !game.result().isOver()

@@ -12,6 +12,7 @@ data class BoardTheme(
     val check: Color,
     val border: Color,
     val moveDot: Color,
+    val pattern: String = "plain",
 )
 
 data class PieceStyle(
@@ -37,6 +38,14 @@ object Appearance {
             border = Color(0x887C5CFF),
             moveDot = Color(0xCC3DDCFF),
         ),
+        BoardTheme("mira-light", "First Light", Color(0xFFFFF1C9), Color(0xFF7EAA78), Color(0xFFF0C14A), Color(0xFFE7B13A), Color(0xFFD4654A), Color(0x88FFF6D8), Color(0xCC3E5A3A), "sunrise"),
+        BoardTheme("otto-cross", "Crossfire", Color(0xFFF3D7A8), Color(0xFF5A4636), Color(0xFFFF8A4A), Color(0xFFE07030), Color(0xFFC43C32), Color(0x88FFE0B0), Color(0xCC2A1C14), "slash"),
+        BoardTheme("sable-quiet", "Long Quiet", Color(0xFFD5DDED), Color(0xFF3A4664), Color(0xFFB7C8F0), Color(0xFF8EA4D8), Color(0xFFD07088), Color(0x88E7EEF8), Color(0xCCE7EEF8), "rings"),
+        BoardTheme("nia-current", "Red Current", Color(0xFFF6D2C8), Color(0xFF8A3038), Color(0xFFFF6A72), Color(0xFFE04850), Color(0xFFFFD0A8), Color(0x88FFD8D0), Color(0xCC4A1820), "current"),
+        BoardTheme("bram-keep", "Stonekeep", Color(0xFFE4E0D2), Color(0xFF5C6A58), Color(0xFFC5D2B0), Color(0xFF8AA07A), Color(0xFFC45A48), Color(0x88F4F0E4), Color(0xCC2C3830), "stone"),
+        BoardTheme("lumen-prism", "Prism Court", Color(0xFFD8F4F2), Color(0xFF3A4E78), Color(0xFF7AF0E0), Color(0xFF5AD0C8), Color(0xFFE070C8), Color(0x88E7FBFF), Color(0xCCE7FBFF), "facet"),
+        BoardTheme("james-ink", "Crown Ink", Color(0xFFF3E2B0), Color(0xFF2A2418), Color(0xFFE2B84A), Color(0xFFC9A24A), Color(0xFFD06048), Color(0x88FFE7A8), Color(0xCCF3E2B0), "ink"),
+        BoardTheme("gotham-lantern", "Rook Lantern", Color(0xFFE8C8A0), Color(0xFF3A2A22), Color(0xFFE08A48), Color(0xFFC46A30), Color(0xFFE05040), Color(0x88F0D2B0), Color(0xCCF0D2B0), "lantern"),
     )
 
     val pieces = listOf(
@@ -50,6 +59,19 @@ object Appearance {
             name = "Night seals",
             blurb = "Original talisman pieces inspired by a dark sorcery mood. No characters or logos.",
         ),
+        PieceStyle("mira-dawn", "Dawn pieces", "Soft anime pieces with a sunrise mark."),
+        PieceStyle("otto-spark", "Spark pieces", "Sharp anime pieces with a spark mark."),
+        PieceStyle("sable-crescent", "Crescent pieces", "Quiet anime pieces with a crescent mark."),
+        PieceStyle("nia-rush", "Rush pieces", "Forward anime pieces with a rush mark."),
+        PieceStyle("bram-shield", "Shield pieces", "Sturdy anime pieces with a shield mark."),
+        PieceStyle("lumen-facet", "Facet pieces", "Gem-cut anime pieces with a facet mark."),
+        PieceStyle("james-crown", "Ink crown pieces", "Ink and gold anime pieces with a crown mark."),
+        PieceStyle("gotham-marks", "Lantern pieces", "Warm anime pieces with a lantern mark."),
+    )
+
+    val coachPieceIds = setOf(
+        "mira-dawn", "otto-spark", "sable-crescent", "nia-rush",
+        "bram-shield", "lumen-facet", "james-crown", "gotham-marks",
     )
 
     fun board(id: String) = boards.firstOrNull { it.id == id } ?: boards.first()
