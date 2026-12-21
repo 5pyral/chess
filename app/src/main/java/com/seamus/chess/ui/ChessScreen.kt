@@ -287,7 +287,7 @@ private fun CoachScreen(state: ChessUiState, viewModel: ChessViewModel) {
             }
         }
         Text(
-            "Call a coach for a hint in any game except online play, or play a coach for a live review after each of your moves. A game with a coach uses that coach's original board and pieces.",
+            "Call a coach for a hint in any game except online play, or play a coach for a live review after each of your moves. A game with a coach uses that coach's full piece design. Your half of the board keeps your chosen board, and the other half uses the coach's board.",
             color = state.season.text.copy(alpha = 0.8f),
             fontSize = 13.sp,
         )
@@ -360,7 +360,7 @@ private fun PlayScreen(state: ChessUiState, viewModel: ChessViewModel) {
                     }
                     if (coachLookOn(state)) {
                         val look = Coaches.lookFor(state.selectedCoachId)
-                        Text("${look.boardName} · ${look.pieceName}", color = state.season.text.copy(alpha = 0.78f), fontSize = 12.sp)
+                        Text("Your half keeps your board. Far half: ${look.boardName}. Pieces: ${look.pieceName}", color = state.season.text.copy(alpha = 0.78f), fontSize = 12.sp)
                     }
                 }
             }
@@ -671,16 +671,19 @@ private fun ChipRow(options: List<Pair<String, String>>, selected: String, onPic
 private fun coachLookOn(state: ChessUiState): Boolean =
     state.screen == Screen.PLAY && state.coachLookActive && state.mode != PlayMode.ONLINE
 
-private fun shownBoard(state: ChessUiState): BoardTheme =
-    if (coachLookOn(state)) Appearance.board(Coaches.lookFor(state.selectedCoachId).boardId)
-    else Appearance.board(state.boardTheme)
+private fun shownBoard(state: ChessUiState, rank: Int): BoardTheme {
+    val playerTheme = Appearance.board(state.boardTheme)
+    if (!coachLookOn(state)) return playerTheme
+    val playerHalf = if (state.flipped) rank >= 4 else rank < 4
+    return if (playerHalf) playerTheme else Appearance.board(Coaches.lookFor(state.selectedCoachId).boardId)
+}
 
 private fun shownPieces(state: ChessUiState): String =
     if (coachLookOn(state)) Coaches.lookFor(state.selectedCoachId).pieceId else state.pieceStyle
 
 @Composable
 private fun ChessBoard(state: ChessUiState, onTap: (Int) -> Unit, modifier: Modifier = Modifier) {
-    val theme = shownBoard(state)
+    val frame = Appearance.board(state.boardTheme)
     val ranks = if (state.flipped) 0..7 else 7 downTo 0
     val files = if (state.flipped) 7 downTo 0 else 0..7
     val checkPulse = rememberInfiniteTransition(label = "check")
@@ -695,13 +698,14 @@ private fun ChessBoard(state: ChessUiState, onTap: (Int) -> Unit, modifier: Modi
             .aspectRatio(1f)
             .shadow(12.dp, RoundedCornerShape(12.dp))
             .clip(RoundedCornerShape(12.dp))
-            .border(2.dp, theme.border, RoundedCornerShape(12.dp)),
+            .border(2.dp, frame.border, RoundedCornerShape(12.dp)),
     ) {
         for (rank in ranks) {
             Row(Modifier.weight(1f)) {
                 for (file in files) {
                     val square = rank * 8 + file
                     val light = (file + rank) % 2 == 1
+                    val theme = shownBoard(state, rank)
                     val hint = state.coachHint?.from == square || state.coachHint?.to == square
                     val bg = when {
                         state.checkSquare == square -> theme.check.copy(alpha = checkGlow)

@@ -59,14 +59,14 @@ object Appearance {
             name = "Night seals",
             blurb = "Original talisman pieces inspired by a dark sorcery mood. No characters or logos.",
         ),
-        PieceStyle("mira-dawn", "Dawn pieces", "Soft anime pieces with a sunrise mark."),
-        PieceStyle("otto-spark", "Spark pieces", "Sharp anime pieces with a spark mark."),
-        PieceStyle("sable-crescent", "Crescent pieces", "Quiet anime pieces with a crescent mark."),
-        PieceStyle("nia-rush", "Rush pieces", "Forward anime pieces with a rush mark."),
-        PieceStyle("bram-shield", "Shield pieces", "Sturdy anime pieces with a shield mark."),
-        PieceStyle("lumen-facet", "Facet pieces", "Gem-cut anime pieces with a facet mark."),
-        PieceStyle("james-crown", "Ink crown pieces", "Ink and gold anime pieces with a crown mark."),
-        PieceStyle("gotham-marks", "Lantern pieces", "Warm anime pieces with a lantern mark."),
+        PieceStyle("mira-dawn", "Dawn pieces", "Full sunrise pieces: petals, rays, and a sun crown."),
+        PieceStyle("otto-spark", "Spark pieces", "Full shard pieces with sharp points and jagged towers."),
+        PieceStyle("sable-crescent", "Crescent pieces", "Full crescent pieces with curved heads and moon crowns."),
+        PieceStyle("nia-rush", "Rush pieces", "Full forward-leaning pieces built like arrows and spears."),
+        PieceStyle("bram-shield", "Shield pieces", "Full shield pieces and a squat keep rook."),
+        PieceStyle("lumen-facet", "Facet pieces", "Full gem-cut pieces with crystal heads and prism towers."),
+        PieceStyle("james-crown", "Ink crown pieces", "Full ink court pieces with gold rims and court crowns."),
+        PieceStyle("gotham-marks", "Lantern pieces", "Full lantern pieces with lamp bodies and window lines."),
     )
 
     val coachPieceIds = setOf(
