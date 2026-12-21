@@ -14,26 +14,35 @@ data class NamedBot(
     val id: String,
     val name: String,
     val level: Int,
-    val blurb: String,
+    val focus: String,
     val gothamStyle: Boolean = false,
 )
 
 object Bots {
     val named = listOf(
-        NamedBot("rookie", "Rookie", 8, "Hangs pieces and barely looks ahead."),
-        NamedBot("club", "Club Player", 32, "Solid club moves with occasional slips."),
+        NamedBot("rookie", "Rookie", 8, "Learning"),
+        NamedBot("club", "Club Player", 32, "Solid play"),
+        NamedBot(
+            id = "james",
+            name = "King James",
+            level = 120,
+            focus = "Practical play",
+        ),
         NamedBot(
             id = "gotham",
             name = "Gotham",
             level = 64,
-            blurb = "Attacking commentary opponent. Original character, not affiliated with GothamChess.",
+            focus = "Attack",
             gothamStyle = true,
         ),
-        NamedBot("master", "Master", 84, "Deep calculation and few gifts."),
-        NamedBot("grandmaster", "Grandmaster", 100, "Longest think and the sharpest replies."),
+        NamedBot("master", "Master", 84, "Calculation"),
+        NamedBot("grandmaster", "Grandmaster", 100, "Precision"),
     )
 
     fun strengthFor(level: Int): Strength {
+        if (level > 100) {
+            return Strength(level, "King James", 7, 4800, 0.0, 0, 0)
+        }
         val clamped = level.coerceIn(0, 100)
         val t = clamped / 100.0
         val depth = 1 + (t * 4.0).toInt()

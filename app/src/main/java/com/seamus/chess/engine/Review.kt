@@ -12,6 +12,8 @@ data class ReviewedMove(
     val lossCp: Int,
     val grade: MoveGrade,
     val pv: List<String>,
+    val byPlayer: Boolean = true,
+    val side: Int = WHITE,
 )
 
 data class GameReview(
@@ -33,31 +35,31 @@ object ReviewEngine {
         onProgress: (done: Int, total: Int) -> Unit = { _, _ -> },
         cancelled: () -> Boolean = { false },
     ): GameReview {
-        val playerMoves = game.played.withIndex().filter { it.value.side == game.playerSide }
+        val playedMoves = game.played
         val reviewed = ArrayList<ReviewedMove>()
         val search = Search()
-        playerMoves.forEachIndexed { index, indexed ->
+        playedMoves.forEachIndexed { index, played ->
             if (cancelled()) return emptyReview("Review cancelled.")
-            onProgress(index, playerMoves.size)
-            val played = indexed.value
+            onProgress(index, playedMoves.size)
             val before = Board.fromFen(played.fenBefore)
+            val mover = played.side
             val best = search.search(before, analysisLimits)
             val bestMove = best.move
-            val bestScore = if (before.side == game.playerSide) best.score else -best.score
+            val bestScore = if (before.side == mover) best.score else -best.score
             val after = before.copy()
             after.apply(played.move)
             val afterResult = if (after.generateLegalMoves().isEmpty()) {
                 val terminal = after.result()
                 val score = when {
-                    terminal.winner() == game.playerSide -> Search.MATE
-                    terminal.winner() == -game.playerSide -> -Search.MATE
+                    terminal.winner() == mover -> Search.MATE
+                    terminal.winner() == -mover -> -Search.MATE
                     else -> 0
                 }
                 SearchResult(null, score, 0, emptyList(), 0)
             } else {
                 search.search(after, analysisLimits)
             }
-            val playedScore = if (after.side == game.playerSide) afterResult.score else -afterResult.score
+            val playedScore = if (after.side == mover) afterResult.score else -afterResult.score
             val sameAsBest = bestMove != null &&
                 bestMove.from == played.move.from &&
                 bestMove.to == played.move.to &&
@@ -68,7 +70,7 @@ object ReviewEngine {
             val pvMoves = if (bestMove != null) listOf(bestMove) + best.pv.drop(1) else emptyList()
             reviewed.add(
                 ReviewedMove(
-                    moveNumber = indexed.index / 2 + 1,
+                    moveNumber = index / 2 + 1,
                     san = played.san,
                     bestSan = bestSan,
                     fenBefore = played.fenBefore,
@@ -77,10 +79,12 @@ object ReviewEngine {
                     lossCp = loss,
                     grade = grade,
                     pv = Notation.pvSan(before, pvMoves, 5),
+                    byPlayer = mover == game.playerSide,
+                    side = mover,
                 ),
             )
         }
-        onProgress(playerMoves.size, playerMoves.size)
+        onProgress(playedMoves.size, playedMoves.size)
         return buildReview(game, reviewed)
     }
 
@@ -97,24 +101,25 @@ object ReviewEngine {
     }
 
     private fun buildReview(game: Game, moves: List<ReviewedMove>): GameReview {
+        val playerMoves = moves.filter { it.byPlayer }
         val perfect = moves.filter { it.grade == MoveGrade.PERFECT }
         val well = moves.filter { it.grade == MoveGrade.GOOD }
         val worse = moves.filter { it.grade == MoveGrade.INACCURACY || it.grade == MoveGrade.MISTAKE || it.grade == MoveGrade.BLUNDER }
-        val turning = moves.maxByOrNull { swing(it) }
-        val lastWinning = moves.lastOrNull { it.evalBeforeCp >= 80 }
-        val lastHoldable = moves.lastOrNull { it.evalBeforeCp >= -40 }
+        val turning = playerMoves.maxByOrNull { swing(it) }
+        val lastWinning = playerMoves.lastOrNull { it.evalBeforeCp >= 80 }
+        val lastHoldable = playerMoves.lastOrNull { it.evalBeforeCp >= -40 }
         val focus = when {
             turning != null && turning.lossCp >= 80 -> turning
             lastWinning != null -> lastWinning
             lastHoldable != null -> lastHoldable
-            else -> moves.lastOrNull()
+            else -> playerMoves.lastOrNull()
         }
         val how = describeTurningPoint(game, focus, lastWinning, lastHoldable)
         val headline = when {
             game.result() == GameResult.WHITE_WIN || game.result() == GameResult.BLACK_WIN ->
-                if (game.resignedBy == game.playerSide) "You resigned. The review still follows the moves you played."
-                else "Checkmate. Here is where the game slipped."
-            else -> "The game is over."
+                if (game.resignedBy == game.playerSide) "You resigned. The review follows every move from both sides."
+                else "Checkmate. The review follows every move from both sides."
+            else -> "The game is over. The review follows every move from both sides."
         }
         return GameReview(
             headline = headline,
@@ -164,11 +169,19 @@ object ReviewEngine {
     }
 
     fun pawns(cp: Int): String {
-        if (cp > Search.MATE - 500) return "mate for you"
-        if (cp < -Search.MATE + 500) return "mate against you"
+        if (cp > Search.MATE - 500) return "mate for the mover"
+        if (cp < -Search.MATE + 500) return "mate against the mover"
         val value = cp / 100.0
         val sign = if (value > 0) "+" else ""
         return "$sign${"%.1f".format(value)}"
+    }
+
+    fun gradeLabel(grade: MoveGrade): String = when (grade) {
+        MoveGrade.PERFECT -> "perfect"
+        MoveGrade.GOOD -> "well"
+        MoveGrade.INACCURACY -> "inaccuracy"
+        MoveGrade.MISTAKE -> "mistake"
+        MoveGrade.BLUNDER -> "blunder"
     }
 
     private fun emptyReview(message: String) = GameReview(
