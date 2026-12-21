@@ -31,9 +31,12 @@ class CoachTest {
         assertEquals(looks.size, looks.map { it.boardId }.toSet().size)
         assertEquals(looks.size, looks.map { it.pieceId }.toSet().size)
         assertEquals(looks.size, looks.map { it.boardName }.toSet().size)
+        assertEquals(looks.size, looks.map { it.effectName }.toSet().size)
+        assertEquals("Hearth fire", Coaches.lookFor("nia").effectName)
+        assertEquals("Black flames", Coaches.lookFor("gotham").effectName)
         val banned = listOf("Domain Expansion", "Jujutsu", "Gojo", "Levy", "Infinite Void")
         looks.forEach { look ->
-            val text = "${look.boardName} ${look.pieceName}"
+            val text = "${look.boardName} ${look.pieceName} ${look.effectName}"
             assertTrue(banned.none { text.contains(it, ignoreCase = true) })
         }
         assertEquals("Crown Ink", Coaches.lookFor("james").boardName)

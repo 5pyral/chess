@@ -316,6 +316,7 @@ private fun CoachScreen(state: ChessUiState, viewModel: ChessViewModel) {
                         Text(coach.name, color = state.season.text, fontWeight = FontWeight.SemiBold)
                         Text(coach.focus, color = state.season.text.copy(alpha = 0.8f), fontSize = 13.sp)
                         Text(Coaches.lookFor(coach.id).boardName, color = state.season.accent, fontSize = 12.sp)
+                        Text(Coaches.lookFor(coach.id).effectName, color = state.season.text.copy(alpha = 0.75f), fontSize = 12.sp)
                     }
                 }
             }
@@ -360,7 +361,7 @@ private fun PlayScreen(state: ChessUiState, viewModel: ChessViewModel) {
                     }
                     if (coachLookOn(state)) {
                         val look = Coaches.lookFor(state.selectedCoachId)
-                        Text("Your half keeps your board and pieces. Far half: ${look.boardName} and ${look.pieceName}", color = state.season.text.copy(alpha = 0.78f), fontSize = 12.sp)
+                        Text("Your half keeps your board and pieces. Far half: ${look.boardName} and ${look.pieceName}. ${look.effectName}", color = state.season.text.copy(alpha = 0.78f), fontSize = 12.sp)
                     }
                 }
             }
@@ -368,7 +369,11 @@ private fun PlayScreen(state: ChessUiState, viewModel: ChessViewModel) {
         CapturedRow(state, state.capturedByPlayer, "You took")
         BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
             val side = minOf(maxWidth, maxHeight)
-            ChessBoard(state, viewModel::onSquareTap, Modifier.size(side))
+            val boardSide = if (coachLookOn(state)) (side - 28.dp).coerceAtLeast(side * 0.82f) else side
+            if (coachLookOn(state)) {
+                CoachAura(state.selectedCoachId, Modifier.fillMaxSize())
+            }
+            ChessBoard(state, viewModel::onSquareTap, Modifier.size(boardSide))
         }
         CapturedRow(state, state.capturedByBot, "They took")
         Column(

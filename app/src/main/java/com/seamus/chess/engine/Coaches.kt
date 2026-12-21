@@ -13,6 +13,7 @@ data class CoachLook(
     val boardName: String,
     val pieceId: String,
     val pieceName: String,
+    val effectName: String,
 )
 
 data class CoachHint(
@@ -54,14 +55,14 @@ object Coaches {
     }
 
     private val looks = listOf(
-        CoachLook("mira", "mira-light", "First Light", "mira-dawn", "Dawn pieces"),
-        CoachLook("otto", "otto-cross", "Crossfire", "otto-spark", "Spark pieces"),
-        CoachLook("sable", "sable-quiet", "Long Quiet", "sable-crescent", "Crescent pieces"),
-        CoachLook("nia", "nia-current", "Red Current", "nia-rush", "Rush pieces"),
-        CoachLook("bram", "bram-keep", "Stonekeep", "bram-shield", "Shield pieces"),
-        CoachLook("lumen", "lumen-prism", "Prism Court", "lumen-facet", "Facet pieces"),
-        CoachLook("james", "james-ink", "Crown Ink", "james-crown", "Ink crown pieces"),
-        CoachLook("gotham", "gotham-lantern", "Rook Lantern", "gotham-marks", "Rook eye pieces"),
+        CoachLook("mira", "mira-light", "First Light", "mira-dawn", "Dawn pieces", "Dawn rays"),
+        CoachLook("otto", "otto-cross", "Crossfire", "otto-spark", "Spark pieces", "Spark storm"),
+        CoachLook("sable", "sable-quiet", "Long Quiet", "sable-crescent", "Crescent pieces", "Silver mist"),
+        CoachLook("nia", "nia-current", "Red Current", "nia-rush", "Rush pieces", "Hearth fire"),
+        CoachLook("bram", "bram-keep", "Stonekeep", "bram-shield", "Shield pieces", "Keep dust"),
+        CoachLook("lumen", "lumen-prism", "Prism Court", "lumen-facet", "Facet pieces", "Prism beams"),
+        CoachLook("james", "james-ink", "Crown Ink", "james-crown", "Ink crown pieces", "Crown light"),
+        CoachLook("gotham", "gotham-lantern", "Rook Lantern", "gotham-marks", "Rook eye pieces", "Black flames"),
     )
 
     fun hintLimits(coach: Coach): SearchLimits =
